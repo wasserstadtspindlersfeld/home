@@ -45,7 +45,7 @@ function windowPath(ctx, x, y, w, h, arch) {
 
 // kind: ground | upper | cornice | top | attic     finish: brick | plaster     night: emissive map
 // scale draws the same strip on a bigger canvas, for sharper windows on big screens.
-function facadeCanvas(kind, finish, night, seed = 1, scale = 1) {
+function facadeCanvas(kind, finish, night, seed = 1, scale = 1, season = '') {
   const c = document.createElement('canvas');
   c.width = Math.round(W * scale); c.height = Math.round(H * scale);
   const ctx = c.getContext('2d');
@@ -120,6 +120,10 @@ function facadeCanvas(kind, finish, night, seed = 1, scale = 1) {
     ctx.fillRect(wx + ww / 2 - 1, wy + arch, 2, wh - arch);
     ctx.fillStyle = PALETTE.stone;
     ctx.fillRect(wx - 5, wy + wh, ww + 10, 4);
+    if (season === 'winter') { // snow on every window sill
+      ctx.fillStyle = '#fbfcfd';
+      ctx.fillRect(wx - 6, wy + wh - 2.5, ww + 12, 3.5);
+    }
   }
 
   if (!night) {
@@ -137,39 +141,43 @@ function facadeCanvas(kind, finish, night, seed = 1, scale = 1) {
       ctx.fillRect(0, 0, W, 14);
       ctx.fillStyle = finish === 'plaster' ? 'rgba(150, 120, 70, 0.25)' : 'rgba(120, 60, 45, 0.35)';
       for (let x = 2; x < W; x += 10) ctx.fillRect(x, 16, 5, 6); // dentil frieze, as on the real cornice
+      if (season === 'winter') { ctx.fillStyle = '#fbfcfd'; ctx.fillRect(0, 0, W, 6); } // and on the cornice
     }
+    if (season === 'winter' && kind === 'ground') { ctx.fillStyle = '#f6f8fa'; ctx.fillRect(0, H - 4, W, 4); } // drifted against the foot of the wall
   }
   return c;
 }
 
 // All facade strips as one RGBA texture-array image (layer order = FACADE_LAYERS).
 // Rows run top to bottom, so a wall's v coordinate is flipped when it is built.
-export function facadeLayers(night, scale) {
+export function facadeLayers(night, scale, season) {
   const w = Math.round(W * scale), h = Math.round(H * scale);
   const data = new Uint8Array(w * h * 4 * FACADE_LAYERS.length);
   FACADE_LAYERS.forEach((key, i) => {
     const [finish, kind] = key.split(':');
     const seed = ['ground', 'upper', 'cornice', 'top', 'attic'].indexOf(kind) + 1;
-    const c = facadeCanvas(kind, finish, night, seed, scale);
+    const c = facadeCanvas(kind, finish, night, seed, scale, season);
     data.set(c.getContext('2d').getImageData(0, 0, w, h).data, i * w * h * 4);
   });
   return { data, width: w, height: h, depth: FACADE_LAYERS.length };
 }
 
-// Slate roofs with rows of white skylights, like the real ones.
-export function roofCanvas(night) {
+// Slate roofs with rows of white skylights, like the real ones. In winter the slate is under
+// snow and the skylights show as shallow hollows in it.
+export function roofCanvas(night, season) {
+  const snow = season === 'winter';
   const c = document.createElement('canvas');
   c.width = c.height = 512;
   const ctx = c.getContext('2d');
   ctx.scale(2, 2);
-  ctx.fillStyle = night ? '#2a2f30' : '#7c8684';
+  ctx.fillStyle = snow ? (night ? '#5d6878' : '#f3f6f9') : night ? '#2a2f30' : '#7c8684';
   ctx.fillRect(0, 0, 256, 256);
   const r = rng(99);
   for (let i = 0; i < 900; i++) {
-    ctx.fillStyle = night ? 'rgba(255,255,255,0.03)' : `rgba(${r() < 0.5 ? '30,36,38' : '255,255,255'},0.05)`;
+    ctx.fillStyle = snow ? `rgba(${r() < 0.5 ? '120,140,160' : '255,255,255'},0.05)` : night ? 'rgba(255,255,255,0.03)' : `rgba(${r() < 0.5 ? '30,36,38' : '255,255,255'},0.05)`;
     ctx.fillRect(r() * 256, r() * 256, 2, 2);
   }
-  ctx.fillStyle = night ? '#363c3d' : '#c3cac9';
+  ctx.fillStyle = snow ? (night ? '#4a5463' : '#dfe6ec') : night ? '#363c3d' : '#c3cac9';
   for (let y = 20; y < 256; y += 64) for (let x = 10; x < 256; x += 32) ctx.fillRect(x, y, 13, 18);
   return c;
 }

@@ -1,0 +1,649 @@
+/* Wasserstadt Spindlersfeld · the seasons
+   The building stays as it is and the year moves over it. The head of every page sets data-season
+   on <html> (winter, spring, summer or autumn) before the first paint, from the calendar, and
+   everything here hangs off that. Each season is weather and light on the same few things:
+
+     light    the page's colours, in light and in dark (every season)
+     glass    the photo is a window: frost on it in winter, rain in spring, sun in summer and
+              autumn (.hero-photo::before, and in spring a filter on the photo itself)
+     brick    what the brick walls of the door finder and the footer wear: snow in the joints,
+              wet (their ::after), light off the river, the shadow of branches (.season-shade)
+     edges    what rests on top edges and the crowns of arches: snow (winter only); in spring
+              drops hang under edges and bead the painted arches
+     ground   what lies along the top of the footer wall (winter's snow bank)
+     moving   what site.js adds: things in the air (snow, rain, fluff) that stop under reduced
+              motion, and light and shade that drift or sway (.season-shade) but stand still under it
+
+   The pictures are rendered, never drawn: snow as a lit surface, drops that really bend the view,
+   light gathered by waves, shadows cast by branches. They are kept in assets/img/seasons/ at twice
+   the size they are shown at (soft ones at the size shown), made by the scripts in _src/seasons/.
+   To look at a season out of season, add ?season=winter (spring, summer, autumn) to any address;
+   ?season=auto follows the calendar again. */
+
+/* Shared ------------------------------------------------------------------------------------- */
+.season-defs { position: absolute; }
+html:not(.js) #hero-img { display: none; } /* without JavaScript the photo is the one in <noscript> */
+
+/* the band between the page and the footer: what lies on top of the footer wall */
+.season-ground { display: none; }
+:root[data-season] .season-ground {
+  display: block;
+  position: relative;
+  z-index: 1;
+  height: var(--ground-h, 0px);
+  margin-bottom: calc(-1 * var(--ground-sink, 0px));
+  background: var(--ground, none) 0 100% / auto 100% repeat-x;
+  pointer-events: none;
+}
+
+/* Ledges: the header bar, the street sign, the door finder, the tiles. Only snow settles on them.
+   What rests on one is a picture in three parts, two ends and a middle that repeats, laid out as a
+   border image. --ledge is how tall it is shown; the ledge itself runs through the picture at
+   --ledge-line of its height, so the rest stands above the edge. --ledge-pic names the picture,
+   and --ledge-pic-deep the one for the wide wall of the door finder. */
+:root[data-season="winter"] .door-finder { overflow: visible; }
+:root[data-season] .tag { position: relative; }
+:root[data-season="winter"] :is(.tag, .door-finder, .tile:not(.tile-map))::before,
+:root[data-season="winter"] .masthead-bar::after { /* the bar's ::before is its glass; only snow settles on it */
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: var(--ledge-in, -6px);
+  right: var(--ledge-in, -6px);
+  top: calc(var(--ledge) * -1 * var(--ledge-line, 0.59));
+  height: 0;
+  border: solid transparent;
+  border-width: var(--ledge) var(--ledge) 0;
+  border-image: var(--ledge-pic) 200 200 0 200 / 1 / 0 round;
+  filter: var(--season-night, none);
+  pointer-events: none;
+}
+:root[data-season="winter"] .masthead-bar::after { --ledge: 30px; --ledge-in: 12px; } /* only on the flat of the bar, not its round ends */
+:root[data-season="winter"] .tag::before { --ledge: 34px; --ledge-in: -4px; }
+:root[data-season="winter"] .door-finder::before { --ledge: 58px; --ledge-in: -8px; --ledge-line: var(--ledge-line-deep, 0.59); border-image-source: var(--ledge-pic-deep, var(--ledge-pic)); }
+/* what lies on a tile slides off when the tile is picked up, and comes back afterwards */
+:root[data-season="winter"] .tile:not(.tile-map)::before { --ledge: 44px; --ledge-in: -4px; transition: translate 0.8s var(--ease) 0.45s, opacity 0.5s 0.45s; }
+:root[data-season="winter"] .tile:not(.tile-map):hover::before { translate: 0 22px; opacity: 0; transition: translate 0.55s cubic-bezier(0.5, 0, 0.9, 0.4), opacity 0.3s 0.2s; }
+
+/* Arches: the snow on the crown of the photo's arch (one picture for its shape on phones, one
+   from 720px), and on the small arched windows: the icons and door-number plates. Each picture
+   knows its own proportions and how much of it stands above the arch. */
+:root[data-season="winter"] .hero-photo::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  aspect-ratio: var(--arch-ratio-tall);
+  translate: 0 calc(-1 * var(--arch-lift-tall));
+  background: var(--arch-pic-tall) center / 100% 100% no-repeat;
+  filter: var(--season-night, none);
+  pointer-events: none;
+}
+:root:is([data-season="winter"], [data-season="spring"]) :is(.tile-arch, .kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon) { position: relative; }
+:root[data-season="winter"] :is(.tile-arch, .kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon)::after {
+  content: "";
+  position: absolute;
+  inset: 0 -5% auto;
+  aspect-ratio: var(--cap-ratio-1);
+  translate: 0 calc(-1 * var(--cap-lift-1));
+  background: var(--cap-pic-1) center / 100% 100% no-repeat;
+  filter: var(--season-night, none);
+  pointer-events: none;
+}
+:root[data-season="winter"] :is(.tile:nth-child(2n) .tile-arch, .arch:nth-child(2n))::after {
+  aspect-ratio: var(--cap-ratio-2);
+  translate: 0 calc(-1 * var(--cap-lift-2));
+  background-image: var(--cap-pic-2);
+}
+:root[data-season] .season-ground { filter: var(--season-night, none); }
+@media (min-width: 720px) {
+  :root[data-season="winter"] .hero-photo::after { aspect-ratio: var(--arch-ratio-wide); translate: 0 calc(-1 * var(--arch-lift-wide)); background-image: var(--arch-pic-wide); }
+  :root[data-season="winter"] .tile:not(.tile-map)::before { --ledge: 52px; }
+  :root[data-season="winter"] .door-finder::before { --ledge: 66px; }
+}
+
+/* Brick: what the brick walls wear (the door finder, the footer) goes on their ::after, behind the
+   words. */
+:root[data-season] .door-finder::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+
+/* the photo is a window: what is on its glass goes on its ::before, over the photo, in its shape */
+:root[data-season] .hero-photo::before { border-radius: 50% 50% var(--r-l) var(--r-l) / 30% 30% var(--r-l) var(--r-l); }
+@media (min-width: 720px) { :root[data-season] .hero-photo::before { border-radius: 50% 50% var(--r-xl) var(--r-xl) / 26% 26% var(--r-xl) var(--r-xl); } }
+/* it forms on the glass once its picture has arrived (the home page marks that), even if the photo
+   is already in, rather than appearing in one go */
+:root[data-season] .hero-photo::before { transition: opacity 1.2s ease; }
+html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
+
+/* the air: one layer per scene (the photo, the door finder, the footer, the 3D map) and, for snow
+   and fluff, one behind the whole page. Every <i> is a flake, a streak of rain or a seed: it falls
+   the height of its scene (--fall), drifts sideways (--dx) and sways (--sw) as it goes. Like
+   everything that moves here, it rests while it is off the screen (.is-off). */
+.season-air { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; contain: strict; }
+.season-air.is-sky { position: fixed; z-index: -1; --fall: calc(100vh + 80px); }
+.season-air i {
+  position: absolute;
+  left: var(--x);
+  top: -40px;
+  width: var(--s);
+  height: var(--s);
+  opacity: var(--o);
+  will-change: transform;
+  animation: season-fall var(--t) linear var(--d) infinite, season-sway var(--tw) ease-in-out var(--d) infinite alternate;
+}
+.season-air.is-off i, .season-shade.is-off i, .season-run.is-off i::before, .season-run.is-off i::after { animation-play-state: paused; }
+@keyframes season-fall { to { translate: var(--dx) var(--fall); } }
+@keyframes season-sway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)) rotate(var(--rot)); } }
+@media (prefers-reduced-motion: reduce) { .season-air { display: none; } }
+
+/* scenes keep their own things above the air */
+:root[data-season] .door-finder > :not(.season-air, .season-shade),
+:root[data-season] .site-footer > :not(.season-air, .season-shade) { position: relative; z-index: 1; }
+:root[data-season] .hero-chip { z-index: 2; }
+.hero-photo :is(.season-air, .season-shade, .season-run) { border-radius: 50% 50% var(--r-l) var(--r-l) / 30% 30% var(--r-l) var(--r-l); }
+@media (min-width: 720px) { .hero-photo :is(.season-air, .season-shade, .season-run) { border-radius: 50% 50% var(--r-xl) var(--r-xl) / 26% 26% var(--r-xl) var(--r-xl); } }
+
+/* Winter ======================================================================================
+   December to February. Snow lies on every ledge and arch and on the letters of the headlines,
+   settles in the joints of the brickwork and keeps falling, near and far; the light turns cool. */
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-season="winter"], :root[data-season="winter"] .b3d-stage[data-scene] {
+    --paper: light-dark(#eef1f2, #0e1318);
+    --paper-2: light-dark(#e3e8eb, #141a21);
+    --card: light-dark(#fcfdfd, #171e26);
+    --card-2: light-dark(#f1f4f6, #1e2731);
+    --ink: light-dark(#191e23, #eef3f7);
+    --ink-2: light-dark(#434c55, #c5ced7);
+    --ink-3: light-dark(#6c7883, #8d99a5);
+    --line: light-dark(#dae1e5, #242e39);
+    --line-2: light-dark(#c4cfd6, #354251);
+    --brick-tint: light-dark(#f1e0dc, #33211d);
+    --slate: light-dark(#27353d, #d3dde3);
+    --on-slate: light-dark(#f1f5f6, #12171c);
+    --spree: light-dark(#3a7896, #86bcd6);
+    --link: light-dark(#9c3b27, #f29274);
+    --glass: light-dark(rgba(250, 252, 253, 0.74), rgba(23, 30, 38, 0.74));
+    --shadow-s: 0 1px 2px light-dark(rgba(25, 45, 65, 0.07), rgba(0, 0, 0, 0.4));
+    --shadow: 0 1px 2px light-dark(rgba(25, 45, 65, 0.06), rgba(0, 0, 0, 0.35)), 0 14px 34px -20px light-dark(rgba(25, 45, 65, 0.34), rgba(0, 0, 0, 0.8));
+    --shadow-l: 0 2px 8px light-dark(rgba(25, 45, 65, 0.08), rgba(0, 0, 0, 0.4)), 0 28px 60px -26px light-dark(rgba(25, 45, 65, 0.44), rgba(0, 0, 0, 0.9));
+    --b3d-bg: light-dark(#e5eaee, #141a21);
+  }
+}
+:root[data-season="winter"] {
+  --ledge-pic: url("../img/seasons/winter/snow-rail.webp");         /* narrow ledges: one smooth low mound */
+  --ledge-pic-deep: url("../img/seasons/winter/snow-ledge.webp");   /* the door finder's wall: deep and sagging */
+  --ledge-line-deep: 0.48;
+  --arch-pic-tall: url("../img/seasons/winter/snow-arch-tall.webp"); --arch-ratio-tall: 1200 / 257; --arch-lift-tall: 29.57%;
+  --arch-pic-wide: url("../img/seasons/winter/snow-arch-wide.webp"); --arch-ratio-wide: 1800 / 322; --arch-lift-wide: 30.75%;
+  --cap-pic-1: url("../img/seasons/winter/snow-cap-1.webp"); --cap-ratio-1: 220 / 136; --cap-lift-1: 38.97%;
+  --cap-pic-2: url("../img/seasons/winter/snow-cap-2.webp"); --cap-ratio-2: 220 / 132; --cap-lift-2: 35.61%;
+  --ground: url("../img/seasons/winter/snow-bank.webp");
+  --ground-h: 68px;
+  --ground-sink: 30px;
+}
+/* at night nothing is floodlit: what the season lays on the page dims a little in the dark */
+@media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) { --season-night: brightness(0.82) saturate(1.1); } }
+:root[data-season][data-theme="dark"] { --season-night: brightness(0.82) saturate(1.1); }
+
+/* brick: the brickwork itself stays as it is; snow settles in its bed joints, with a dusting on
+   the faces, thinning out over the small print (the picture follows the brick pattern's grid) */
+:root[data-season="winter"] .door-finder::after {
+  background: url("../img/seasons/winter/brick-snow.webp") 0 0 / 384px 224px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 104px));
+  mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 104px));
+}
+
+/* icicles hang from the street sign */
+:root[data-season="winter"] .tag::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - 2px) 7px auto;
+  height: 21px;
+  background: url("../img/seasons/winter/icicles.webp") 0 0 / auto 100% repeat-x;
+  filter: var(--season-night, none);
+  pointer-events: none;
+}
+
+/* the photo is a window: frost flowers grow in from the edges of its glass */
+:root[data-season="winter"] .hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("../img/seasons/winter/frost.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+/* headlines: snow on the letters. A copy of the words sits exactly over them and a filter keeps
+   only the snow (season-defs.html); the empty alternative keeps screen readers from reading twice. */
+:root[data-season="winter"] :is(.hero-main, .page-title)[data-text] { position: relative; }
+:root[data-season="winter"] :is(.hero-main, .footer-mark)[data-text]::after,
+:root[data-season="winter"] .page-title[data-text]::before {
+  content: attr(data-text) / "";
+  position: absolute;
+  inset: 0;
+  color: #000;
+  filter: url("#season-snow-s");
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* the photo: until the Christmas picture takes over, and after it has gone, the autumn one stands
+   in a wintry light */
+:root[data-season="winter"] #hero-img[data-photo="autumn"] { filter: saturate(0.42) brightness(1.06) contrast(0.94) hue-rotate(-8deg); }
+
+/* air: snow at three distances. Far flakes are small, slow and sharp; the ones close to the eye
+   are large, fast and out of focus. On the light page they show grey against the bright sky. */
+:root[data-season="winter"] .season-air i { border-radius: 50%; background: radial-gradient(circle, #fff 38%, rgba(255, 255, 255, 0) 72%); }
+:root[data-season="winter"] .season-air .a2 { background: radial-gradient(circle, #fff 26%, rgba(255, 255, 255, 0.5) 50%, rgba(255, 255, 255, 0) 74%); }
+:root[data-season="winter"] .season-air .a3 { background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 10%, rgba(255, 255, 255, 0.55) 44%, rgba(255, 255, 255, 0) 72%); filter: blur(calc(var(--s) * 0.14)); }
+:root[data-season="winter"] .season-air.is-sky i { filter: brightness(0.7) saturate(1.6) sepia(0.2) hue-rotate(170deg); }
+@media (prefers-color-scheme: dark) { :root[data-season="winter"]:not([data-theme="light"]) .season-air.is-sky i { filter: none; } }
+:root[data-season="winter"][data-theme="dark"] .season-air.is-sky i { filter: none; }
+
+/* Christmas, 1 December to 6 January: candlelight in the arched windows, and a string of tiny
+   warm lights on a thin wire along the footer wall, coming out from under the snow. The string
+   glows steadily, and a second picture with more light on some of them fades slowly in and out. */
+:root[data-season="winter"][data-festive] :is(.tile-arch, .kicker-arch) { z-index: 0; }
+:root[data-season="winter"][data-festive] :is(.tile-arch, .kicker-arch)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(62% 58% at 50% 74%, rgba(255, 221, 150, 0.9), rgba(255, 190, 100, 0.4) 55%, transparent 82%);
+  animation: season-candle 3.6s ease-in-out infinite alternate;
+}
+:root[data-season="winter"][data-festive] .tile:nth-child(2n) .tile-arch::before { animation-delay: -1.3s; animation-duration: 4.4s; }
+:root[data-season="winter"][data-festive] .tile:nth-child(3n) .tile-arch::before { animation-delay: -2.2s; animation-duration: 3.1s; }
+@keyframes season-candle { 0% { opacity: 0.5; } 30% { opacity: 0.86; } 55% { opacity: 0.64; } 100% { opacity: 1; } }
+:root[data-season="winter"][data-festive] .site-footer::before,
+:root[data-season="winter"][data-festive] .site-footer::after {
+  content: "";
+  position: absolute;
+  inset: 20px 0 auto;
+  width: auto;
+  height: 38px;
+  aspect-ratio: auto;
+  translate: none;
+  background: url("../img/seasons/winter/lights.webp") 24px 0 / auto 100% repeat-x;
+  pointer-events: none;
+}
+:root[data-season="winter"][data-festive] .site-footer::after { background-image: url("../img/seasons/winter/glow.webp"); animation: season-twinkle 4.6s ease-in-out infinite alternate; }
+@keyframes season-twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+:root[data-season="winter"][data-festive] .footer-inner { padding-top: 62px; }
+
+@media (min-width: 720px) {
+  :root[data-season="winter"][data-festive] .footer-inner { padding-top: 72px; }
+  :root[data-season="winter"] :is(.hero-main, .footer-mark)[data-text]::after { filter: url("#season-snow-l"); }
+}
+
+/* Spring ======================================================================================
+   March to May: April weather, a shower passing through sunshine. The photo is a window with rain
+   on its glass, every drop holding its own small upside-down view of the scene, and now and then
+   one runs down. A fine rain falls outside and in front of the brick, the tops of the brick walls
+   are dark with wet, drops gather under the street sign and the footer's dye strip and let go,
+   and the painted arches are beaded with water. The light is fresh, with a little green in it. */
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-season="spring"], :root[data-season="spring"] .b3d-stage[data-scene] {
+    --paper: light-dark(#f3f4ea, #10140f);
+    --paper-2: light-dark(#e8ebdb, #171c15);
+    --card: light-dark(#fefffb, #1a2018);
+    --card-2: light-dark(#f5f7ec, #21281e);
+    --ink: light-dark(#1c2018, #f0f4e8);
+    --ink-2: light-dark(#474e3e, #cbd3be);
+    --ink-3: light-dark(#727a66, #909a84);
+    --line: light-dark(#dfe4d0, #283023);
+    --line-2: light-dark(#cbd3b8, #394432);
+    --brick-tint: light-dark(#f6e3dc, #38231b);
+    --slate: light-dark(#2c3a33, #d6dfd6);
+    --on-slate: light-dark(#f3f6ee, #141812);
+    --spree: light-dark(#3a8196, #84bccb);
+    --glass: light-dark(rgba(254, 255, 251, 0.74), rgba(26, 32, 24, 0.74));
+    --shadow-s: 0 1px 2px light-dark(rgba(40, 55, 25, 0.07), rgba(0, 0, 0, 0.4));
+    --shadow: 0 1px 2px light-dark(rgba(40, 55, 25, 0.06), rgba(0, 0, 0, 0.35)), 0 14px 34px -20px light-dark(rgba(40, 55, 25, 0.32), rgba(0, 0, 0, 0.8));
+    --shadow-l: 0 2px 8px light-dark(rgba(40, 55, 25, 0.08), rgba(0, 0, 0, 0.4)), 0 28px 60px -26px light-dark(rgba(40, 55, 25, 0.42), rgba(0, 0, 0, 0.9));
+    --b3d-bg: light-dark(#e8ecdb, #171c15);
+  }
+}
+
+/* the glass of the photo: the drops bend the photo behind them (season-defs.html), and the picture
+   over it adds the light on them: a dark edge, a glint, and a haze of very fine droplets */
+:root[data-season="spring"] #hero-img { filter: url("#season-rain-s"); }
+:root[data-season="spring"] .hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("../img/seasons/spring/glass-tall.webp") center / cover no-repeat;
+  pointer-events: none;
+}
+@media (min-width: 720px) {
+  :root[data-season="spring"] #hero-img { filter: url("#season-rain-l"); }
+  :root[data-season="spring"] .hero-photo::before { background-image: url("../img/seasons/spring/glass-wide.webp"); }
+}
+/* a drop running down the glass (site.js adds a few): it creeps, lets go, stops, goes again, and
+   leaves a wet track behind that slowly dries */
+.season-run { position: absolute; inset: 0; z-index: 1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.season-run i { position: absolute; left: var(--x); top: var(--y); width: 12px; height: var(--len); }
+.season-run i::before, .season-run i::after { content: ""; position: absolute; will-change: transform, opacity; animation: var(--t) linear var(--d) infinite; }
+.season-run i::before {
+  left: 4px;
+  top: 6px;
+  width: 4px;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(16, 26, 32, 0.1) 30%, rgba(255, 255, 255, 0.22) 55%, rgba(16, 26, 32, 0.08) 75%, transparent);
+  transform-origin: 50% 0;
+  animation-name: season-track;
+}
+.season-run i::after { left: 0; top: 0; width: 12px; height: 15px; background: url("../img/seasons/spring/run.webp") center / 100% 100%; animation-name: season-run; }
+@keyframes season-run {
+  0% { opacity: 0; translate: 0 0; }
+  6% { opacity: 1; translate: 0 0; }
+  30% { translate: 0 calc(var(--len) * 0.03); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  36% { translate: 0 calc(var(--len) * 0.34); animation-timing-function: ease-out; }
+  52% { translate: 0 calc(var(--len) * 0.37); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  57% { translate: 0 calc(var(--len) * 0.7); animation-timing-function: ease-out; }
+  66% { translate: 0 calc(var(--len) * 0.72); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  71% { opacity: 1; translate: 0 var(--len); }
+  76%, 100% { opacity: 0; translate: 0 var(--len); }
+}
+@keyframes season-track {
+  0%, 30% { opacity: 1; transform: scaleY(0.03); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  36% { transform: scaleY(0.34); animation-timing-function: ease-out; }
+  52% { transform: scaleY(0.37); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  57% { transform: scaleY(0.7); animation-timing-function: ease-out; }
+  66% { transform: scaleY(0.72); animation-timing-function: cubic-bezier(0.5, 0, 0.7, 1); }
+  71% { opacity: 1; transform: scaleY(1); }
+  100% { opacity: 0; transform: scaleY(1); }
+}
+
+/* wet brick: the top of each wall darkens in streaks where the water runs down, the joints most
+   (the picture follows the brick pattern's grid) */
+:root[data-season="spring"] .door-finder::after { background: url("../img/seasons/spring/wet.webp") 0 0 / 384px 120px repeat-x; }
+:root[data-season="spring"] .site-footer::after { content: ""; position: absolute; inset: 0 0 auto; height: 128px; background: url("../img/seasons/spring/wet.webp") 0 0 / 384px 120px repeat-x; pointer-events: none; }
+
+/* drops gather under the street sign and the footer's dye strip, swell and let go */
+:root[data-season="spring"] .dye-strip i { position: relative; }
+:root[data-season="spring"] :is(.tag, .dye-strip i:nth-child(odd))::after,
+:root[data-season="spring"] .tag::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 2px);
+  left: var(--drip-x, 24%);
+  width: 9px;
+  height: 13px;
+  background: url("../img/seasons/spring/drip.webp") center top / 100% 100% no-repeat;
+  transform-origin: 50% 0;
+  animation: season-drip var(--drip-t, 7.4s) ease-in var(--drip-d, 0s) infinite;
+  pointer-events: none;
+}
+:root[data-season="spring"] .tag::before { --drip-x: 70%; --drip-t: 9.8s; --drip-d: -3.6s; width: 7px; height: 10px; }
+:root[data-season="spring"] .dye-strip i:nth-child(3n)::after { --drip-x: 62%; --drip-t: 8.6s; --drip-d: -2.4s; }
+:root[data-season="spring"] .dye-strip i:nth-child(4n + 1)::after { --drip-x: 40%; --drip-t: 11.2s; --drip-d: -6.1s; width: 7px; height: 10px; }
+:root[data-season="spring"] .dye-strip i:nth-child(5n)::after { --drip-x: 81%; --drip-t: 6.7s; --drip-d: -4.4s; }
+@keyframes season-drip {
+  0% { opacity: 0; scale: 0.3; translate: 0 0; }
+  8% { opacity: 1; scale: 0.4; }
+  74% { opacity: 1; scale: 1; translate: 0 0; animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  82% { opacity: 0; scale: 0.85 1.2; translate: 0 42px; }
+  100% { opacity: 0; scale: 0.3; translate: 0 0; }
+}
+
+/* beads of rain on the painted arches: the icons, the door-number plates, the logo */
+:root[data-season="spring"] :is(.tile-arch, .kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("../img/seasons/spring/beads.webp") 20% 10% / 60px 68px;
+  pointer-events: none;
+}
+:root[data-season="spring"] :is(.tile:nth-child(2n) .tile-arch, .arch:nth-child(2n))::after { background-position: 75% 55%; }
+:root[data-season="spring"] :is(.tile:nth-child(3n) .tile-arch, .arch:nth-child(3n))::after { background-position: 45% 90%; }
+
+/* air: a fine rain, slanting a little in the wind; the nearest drops are longer and out of focus */
+:root[data-season="spring"] .season-air i {
+  width: 1px;
+  height: var(--s);
+  border-radius: 1px;
+  background: linear-gradient(rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.85));
+  rotate: 9deg;
+  animation: season-rain var(--t) linear var(--d) infinite;
+}
+:root[data-season="spring"] .season-air .a2 { width: 1.5px; filter: blur(0.6px); }
+@keyframes season-rain { from { translate: 0 0; } to { translate: calc(var(--fall) * -0.16) var(--fall); } }
+
+/* Summer ======================================================================================
+   June to August: light. The sun stands over the photo; light thrown up off the Spree plays over
+   the brick walls in a slow, wandering net; a tree overhead dapples the tiles with its shade, every
+   fleck of sun a small round picture of the sun itself; and poplar fluff floats past, as it does in
+   Berlin. After dark, fireflies. */
+@supports (color: light-dark(#000, #fff)) {
+  :root[data-season="summer"], :root[data-season="summer"] .b3d-stage[data-scene] {
+    --paper: light-dark(#f9f2e0, #11121a);
+    --paper-2: light-dark(#f0e6cd, #191a24);
+    --card: light-dark(#fffdf6, #1c1d28);
+    --card-2: light-dark(#faf3e2, #242532);
+    --ink: light-dark(#211a11, #f3efe6);
+    --ink-2: light-dark(#51473a, #d0cabd);
+    --ink-3: light-dark(#7e715e, #989184);
+    --line: light-dark(#eadfc5, #2b2c3a);
+    --line-2: light-dark(#dacbaa, #3c3d4f);
+    --brick-tint: light-dark(#f8e2d2, #3a2219);
+    --slate: light-dark(#2f3836, #d9dcdf);
+    --on-slate: light-dark(#f7f1e4, #151620);
+    --spree: light-dark(#2b7ea8, #7db6d6);
+    --glass: light-dark(rgba(255, 253, 246, 0.74), rgba(28, 29, 40, 0.74));
+    --shadow-s: 0 1px 2px light-dark(rgba(90, 55, 15, 0.08), rgba(0, 0, 0, 0.4));
+    --shadow: 0 1px 2px light-dark(rgba(90, 55, 15, 0.07), rgba(0, 0, 0, 0.35)), 0 16px 34px -18px light-dark(rgba(90, 55, 15, 0.4), rgba(0, 0, 0, 0.8));
+    --shadow-l: 0 2px 8px light-dark(rgba(90, 55, 15, 0.09), rgba(0, 0, 0, 0.4)), 0 30px 60px -24px light-dark(rgba(90, 55, 15, 0.5), rgba(0, 0, 0, 0.9));
+    --b3d-bg: light-dark(#f0e7d0, #191a24);
+  }
+}
+/* the sun over the photo */
+:root[data-season="summer"] .hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(70% 62% at 88% 0%, rgba(255, 240, 186, 0.62), rgba(255, 222, 140, 0.2) 44%, transparent 72%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+/* Light and shade that move (site.js adds them, two layers each that drift against each other, so
+   the pattern keeps changing; they stand still under reduced motion). */
+.season-shade { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.season-shade i { position: absolute; inset: -40%; will-change: transform; }
+/* light off the river on the brick: kept away from the words */
+.season-shade.is-water { mix-blend-mode: screen; opacity: 0.4; }
+.season-shade.is-water i { --w: 720px; background: url("../img/seasons/summer/water.webp") 0 0 / var(--w) calc(var(--w) / 3.2); animation: season-water 30s linear infinite; }
+.season-shade.is-water i + i { --w: 900px; opacity: 0.6; animation-duration: 37s; animation-direction: reverse; }
+@keyframes season-water { to { transform: translate3d(calc(var(--w) * -1), 0, 0); } }
+.door-finder > .season-shade.is-water { -webkit-mask-image: linear-gradient(transparent 80px, #000 160px, #000 calc(100% - 200px), transparent calc(100% - 126px)); mask-image: linear-gradient(transparent 80px, #000 160px, #000 calc(100% - 200px), transparent calc(100% - 126px)); }
+.site-footer > .season-shade.is-water { -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 80%); mask-image: linear-gradient(to top, #000 30%, transparent 80%); }
+/* the shade of leaves on the tiles: it falls over everything on them, as a shadow does */
+.season-shade.is-leaves { z-index: 3; mix-blend-mode: multiply; opacity: 0.1; }
+.season-shade.is-leaves i { background: url("../img/seasons/summer/leaves.webp") var(--at, 0 0) / 360px 360px; animation: season-shade 11s ease-in-out var(--d, 0s) infinite alternate; }
+.season-shade.is-leaves i + i { background-size: 500px 500px; opacity: 0.4; animation-duration: 17s; animation-direction: alternate-reverse; }
+@keyframes season-shade { from { transform: translate3d(-1.5%, -1%, 0) rotate(-0.8deg); } to { transform: translate3d(1.5%, 1.2%, 0) rotate(0.8deg); } }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .season-shade.is-water { opacity: 0.3; }
+  :root:not([data-theme="light"]) .season-shade.is-leaves { display: none; }
+}
+:root[data-theme="dark"] .season-shade.is-water { opacity: 0.3; }
+:root[data-theme="dark"] .season-shade.is-leaves { display: none; }
+/* air: poplar fluff, slow and sideways; at night the same specks glow and fade as fireflies */
+:root[data-season="summer"] .season-air i { border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 18%, rgba(255, 255, 255, 0.42) 48%, rgba(255, 255, 255, 0) 72%); }
+:root[data-season="summer"] .season-air .a2 { filter: blur(calc(var(--s) * 0.12)); }
+:root[data-season="summer"] .season-air.is-sky i { filter: brightness(0.72) sepia(0.35); }
+@media (prefers-color-scheme: dark) {
+  :root[data-season="summer"]:not([data-theme="light"]) .season-air i { filter: none; background: radial-gradient(circle, #fff3b8 16%, rgba(255, 214, 110, 0.5) 44%, rgba(255, 214, 110, 0) 72%); animation: season-fall var(--t) linear var(--d) infinite, season-sway var(--tw) ease-in-out var(--d) infinite alternate, season-glow 3.8s ease-in-out var(--d) infinite; }
+}
+:root[data-season="summer"][data-theme="dark"] .season-air i { filter: none; background: radial-gradient(circle, #fff3b8 16%, rgba(255, 214, 110, 0.5) 44%, rgba(255, 214, 110, 0) 72%); animation: season-fall var(--t) linear var(--d) infinite, season-sway var(--tw) ease-in-out var(--d) infinite alternate, season-glow 3.8s ease-in-out var(--d) infinite; }
+@keyframes season-glow { 0%, 100% { opacity: 0; } 45%, 62% { opacity: var(--o); } }
+
+/* Autumn ======================================================================================
+   September to November. This is the site's own light, so its colours stay as they are. The sun
+   stands low: it throws the long shadows of a tree's branches, a few last leaves still on them,
+   onto the brick walls and the tiles, and they move in the wind; and in the photo, morning mist
+   lies over the river and drifts. */
+:root[data-season="autumn"] .hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(80% 70% at 8% 4%, rgba(255, 196, 110, 0.34), transparent 70%), linear-gradient(to top, rgba(255, 244, 228, 0.26), transparent 34%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+/* mist over the river: two banks of it drifting past each other (site.js adds them) */
+.season-shade.is-mist { z-index: 1; opacity: 0.75; }
+.season-shade.is-mist i { --w: 1000px; inset: 4% auto 44% 0; width: calc(100% + var(--w)); background: url("../img/seasons/autumn/mist.webp") 0 0 / var(--w) 100% repeat-x; animation: season-water 140s linear infinite; }
+.season-shade.is-mist i + i { --w: 1400px; inset: 14% auto 34% 0; opacity: 0.7; animation-duration: 190s; animation-direction: reverse; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .season-shade.is-mist { opacity: 0.4; } }
+:root[data-theme="dark"] .season-shade.is-mist { opacity: 0.4; }
+
+/* the shadow of the branches, on the brick wall of the door finder, on the footer wall and on the
+   tiles. Each of them gets its own (site.js adds a .season-shade.is-bough), cut to its own shape,
+   so it only falls where there is something to fall on. The tiles share one tree: site.js tells
+   each tile where it sits in the grid (--ox, --oy) and how wide the grid is (--gw), so its shadow
+   is its own piece of one tree's shadow, and they all move together.
+   A tree is laid out in the coordinates of its group (the grid, or the wall itself): --tw is how
+   wide it is, --tr how far its limb reaches in from beyond the group's right edge, --tt where its
+   top is. --m is room around each piece for the swing, so its edge never comes into view.
+   Two trees: a near one, sharper and swinging in gusts from where its limb comes in, and a far
+   one, fainter and softer, swaying slowly on its own behind it. */
+:root[data-season="autumn"] .bento { position: relative; }
+/* the limb itself stays beyond the right edge: what falls on the page is its twigs and last leaves */
+.season-shade.is-bough { z-index: 0; mix-blend-mode: multiply; --tw: 900px; --tr: 380px; --tt: -70px; --near: 0.5; --far: 0.36; }
+.tile > .season-shade.is-bough { z-index: 3; --tw: 980px; --tr: 480px; --tt: -60px; --near: 0.36; --far: 0.14; }
+.site-footer > .season-shade.is-bough { --tw: 1000px; --tr: 440px; --tt: -60px; }
+@media (min-width: 720px) { .tile > .season-shade.is-bough { --tw: 1300px; --tr: 420px; --tt: -80px; } }
+.season-shade.is-bough i {
+  --m: 90px;
+  --s: 1;
+  --w: calc(var(--tw) * var(--s));
+  inset: calc(-1 * var(--m));
+  background: url("../img/seasons/autumn/branches.webp") no-repeat;
+  background-size: var(--w) auto;
+  background-position: calc(var(--gw, 0px) + var(--tr) - var(--w) - var(--ox, 0px) + var(--m)) calc(var(--tt) - var(--oy, 0px) + var(--m));
+  /* where the limb comes in, about a tenth of the way down the picture */
+  transform-origin: calc(var(--gw, 0px) + var(--tr) - var(--ox, 0px) + var(--m)) calc(var(--tt) + var(--w) * 0.07 - var(--oy, 0px) + var(--m));
+  opacity: var(--near);
+  animation: season-gust 9s ease-in-out infinite;
+}
+.season-shade.is-bough i + i {
+  --s: 1.3;
+  --tt2: calc(var(--tt) + 30px);
+  background-image: url("../img/seasons/autumn/branches-far.webp");
+  background-position: calc(var(--gw, 0px) + var(--tr) * 0.4 - var(--w) - var(--ox, 0px) + var(--m)) calc(var(--tt2) - var(--oy, 0px) + var(--m));
+  transform-origin: calc(var(--gw, 0px) + var(--tr) * 0.4 - var(--ox, 0px) + var(--m)) calc(var(--tt2) + var(--w) * 0.12 - var(--oy, 0px) + var(--m));
+  opacity: var(--far);
+  animation: season-sway-far 15s ease-in-out -6s infinite;
+}
+/* wind comes in gusts: a push, a give, a bigger push, then it lets go and the bough swings back
+   past where it rests */
+@keyframes season-gust {
+  0%, 100% { transform: rotate(0deg); }
+  10% { transform: rotate(0.9deg); }
+  18% { transform: rotate(0.35deg); }
+  30% { transform: rotate(1.9deg); }
+  38% { transform: rotate(1.15deg); }
+  47% { transform: rotate(1.6deg); }
+  61% { transform: rotate(-0.5deg); }
+  73% { transform: rotate(0.45deg); }
+  85% { transform: rotate(-0.9deg); }
+}
+@keyframes season-sway-far {
+  0%, 100% { transform: rotate(0deg) translate3d(0, 0, 0); }
+  38% { transform: rotate(-0.9deg) translate3d(-5px, 2px, 0); }
+  71% { transform: rotate(0.6deg) translate3d(4px, -2px, 0); }
+}
+/* at night the low sun is gone: only a faint shadow from the street lights */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .season-shade.is-bough { --near: 0.26; --far: 0.2; } }
+:root[data-theme="dark"] .season-shade.is-bough { --near: 0.26; --far: 0.2; }
+
+/* Arriving ====================================================================================
+   The first moments of a page follow the season too. The same pieces come in, in the same order
+   as always (the street sign, the two lines of the headline and the photo on the home page; the
+   title on the other pages), but each season brings them in its own way:
+     winter  they settle from above out of a little blur, swaying as flakes do, and once they
+             have landed the snow settles on them; the photo's glass is fogged and clears
+     spring  they drop in, quick and light as rain; the photo is grey with the shower, then the
+             sun comes out
+     summer  they rise slowly out of a warm haze; the photo comes out of the glare of the sun
+     autumn  they drift in on the wind from the right, turning a little as leaves do, and mist
+             lifts off the photo
+   Further down, the tiles and sections come into view the same way, more quietly. Nothing moves
+   sideways further than the page's own margin, so the page never widens for a moment. The little
+   arched icon of a page title is left still: it flies in from its tile when one is tapped. All of
+   it is off when reduced motion is asked for (site.css switches every animation off then). */
+:root[data-season="winter"] { --arrive: arrive-winter; --arrive-t: 1.15s; --arrive-ease: cubic-bezier(0.22, 0.6, 0.3, 1); --arrive-photo: arrive-photo-winter; --arrive-photo-t: 1.6s; --reveal: reveal-winter; }
+:root[data-season="spring"] { --arrive: arrive-spring; --arrive-t: 0.7s; --arrive-ease: cubic-bezier(0.45, 0, 0.2, 1); --arrive-photo: arrive-photo-spring; --arrive-photo-t: 1.5s; --reveal: reveal-spring; }
+:root[data-season="summer"] { --arrive: arrive-summer; --arrive-t: 1.3s; --arrive-ease: cubic-bezier(0.2, 0.6, 0.2, 1); --arrive-photo: arrive-photo-summer; --arrive-photo-t: 1.7s; --reveal: reveal-summer; }
+:root[data-season="autumn"] { --arrive: arrive-autumn; --arrive-t: 1.35s; --arrive-ease: cubic-bezier(0.3, 0.5, 0.35, 1); --arrive-photo: arrive-photo-autumn; --arrive-photo-t: 1.8s; --reveal: reveal-autumn; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-season] :is(.hero-title > span, .tag) { animation-name: var(--arrive); animation-duration: var(--arrive-t); animation-timing-function: var(--arrive-ease); }
+  :root[data-season] .page-head .kicker > :not(.kicker-arch) { animation: var(--arrive) var(--arrive-t) var(--arrive-ease) both; }
+  :root[data-season] .page-title { animation: var(--arrive) var(--arrive-t) var(--arrive-ease) 0.08s both; }
+  :root[data-season] .hero-photo { animation-name: var(--arrive-photo); animation-duration: var(--arrive-photo-t); animation-timing-function: ease-out; }
+  @supports (animation-timeline: view()) {
+    :root[data-season] :is(.reveal, .tile, .qa, .place, .facts, .docs, .door-finder) { animation-name: var(--reveal); }
+  }
+
+  /* winter: once a thing has landed, the snow settles on it, a little after */
+  /* (pseudo-elements can't go inside :is(), so each is named on its own) */
+  :root[data-season="winter"] .masthead-bar::after { animation: snow-settle 0.9s var(--ease) 0.35s both; }
+  :root[data-season="winter"] .tag::before { animation: snow-settle 0.9s var(--ease) 0.85s both; }
+  :root[data-season="winter"] .hero-main[data-text]::after { animation: snow-settle 0.9s var(--ease) 1s both; }
+  :root[data-season="winter"] .page-title[data-text]::before { animation: snow-settle 0.9s var(--ease) 1s both; }
+  /* on the arches it gathers from the crown up */
+  :root[data-season="winter"] .symbol::after { transform-origin: 50% 75%; animation: snow-gather 1s var(--ease) 0.3s both; }
+  :root[data-season="winter"] .hero-photo::after { transform-origin: 50% 75%; animation: snow-gather 1s var(--ease) 1.05s both; }
+  :root[data-season="winter"] .page-head .kicker-arch::after { transform-origin: 50% 75%; animation: snow-gather 1s var(--ease) 0.6s both; }
+}
+
+@keyframes arrive-winter {
+  from { opacity: 0; translate: -5px -24px; filter: blur(6px); }
+  45% { opacity: 1; translate: 3px -8px; filter: blur(1.5px); }
+  75% { translate: -1px -2px; filter: blur(0); }
+}
+@keyframes arrive-photo-winter {
+  from { opacity: 0; translate: 0 14px; filter: blur(12px) brightness(1.18) saturate(0.55); }
+  35% { opacity: 1; }
+}
+@keyframes snow-settle { from { opacity: 0; translate: 0 -5px; } }
+@keyframes snow-gather { from { opacity: 0; scale: 1 0.35; } 40% { opacity: 1; } }
+@keyframes reveal-winter { from { opacity: 0; translate: 0 -18px; } }
+
+@keyframes arrive-spring { from { opacity: 0; translate: 0 -30px; scale: 1 1.05; } 55% { opacity: 1; scale: 1 1; } }
+@keyframes arrive-photo-spring {
+  from { opacity: 0; translate: 0 -10px; filter: blur(6px) brightness(0.82) saturate(0.6); }
+  40% { opacity: 1; }
+  70% { filter: blur(0) brightness(1.08) saturate(1.1); }
+}
+@keyframes reveal-spring { from { opacity: 0; translate: 0 -26px; scale: 1 1.03; } }
+
+@keyframes arrive-summer { from { opacity: 0; translate: 0 22px; filter: blur(4px); } 60% { filter: blur(0.5px); } }
+@keyframes arrive-photo-summer {
+  from { opacity: 0; translate: 0 16px; filter: brightness(1.9) saturate(0.4) contrast(0.7); }
+  30% { opacity: 1; }
+}
+@keyframes reveal-summer { from { opacity: 0; translate: 0 34px; scale: 0.985; } }
+
+/* (a turned box reaches a little further out than it is wide, so the turn counts against the margin
+   too: a tile still waiting below the screen sits at the start of its reveal all the while) */
+@keyframes arrive-autumn {
+  from { opacity: 0; translate: 10px -20px; rotate: 2.6deg; }
+  40% { opacity: 1; translate: -5px -6px; rotate: -1.2deg; }
+  72% { translate: 2px -1px; rotate: 0.4deg; }
+}
+@keyframes arrive-photo-autumn {
+  from { opacity: 0; translate: 8px 0; filter: blur(9px) contrast(0.7) brightness(1.15) saturate(0.7); }
+  35% { opacity: 1; }
+}
+@keyframes reveal-autumn { from { opacity: 0; translate: 6px -10px; rotate: 1deg; } }

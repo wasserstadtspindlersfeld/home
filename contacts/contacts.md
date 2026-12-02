@@ -8,6 +8,10 @@ Typical topics:
 - Problems with keys (lost, stolen)
 - Painting
 - Mounting lights
+- Electricity meter readings
+- Storage rooms and parking spaces in the underground garage: ask which ones are free
+- Opening the basement for internet technicians
+- Broken entrance doors, locks or the garage gate
 - any other Hausverwaltung related topic
 
 ### General contact
@@ -16,7 +20,7 @@ Typical topics:
 
 | | |
 |-|-|
-| Phone (Mo-Fr, 9-15 Uhr) | [030 449 65 90](tel:0304496590) |
+| Phone (Mo-Fr, 9-12 and 12:30-15 Uhr) | [030 449 65 90](tel:0304496590) |
 | E-Mail  | [office@bock-hausservice.de](mailto:office@bock-hausservice.de) |
 | 24/7 hotline | [0171-424 07 00](tel:01714240700) |
 | Website | [https://bock-hausservice-gmbh.de](https://bock-hausservice-gmbh.de) |
@@ -39,6 +43,8 @@ Topics:
 - Underground garage
 - Storage room
 - General apartment renting questions
+
+For a storage room or a parking space, first ask Bock which ones are free. Hilpert then sends you the contract. Hilpert can take a few weeks to answer, so for everyday things start with Bock.
 
 | | |
 |-|-|

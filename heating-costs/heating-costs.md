@@ -3,8 +3,15 @@
 Your monthly payment includes a prepayment for heating, warm and cold water, as well as operational costs (Betriebskosten).
 The actual costs are calculated afterwards for each year.
 
-The result is sent out with the utility bill every year before Christmas for the previous year (so nearly one year after the accounting period).
+The statement for the previous year usually arrives in the last months of the year, so nearly a year after the accounting period. In 2026 it came between mid-October and late November, delivered entrance by entrance.
 Based on the prepayments and the actual consumption you either get money back or have to pay the difference.
+
+## Reading your statement
+
+- The last line is the total costs (Gesamtkosten) minus your prepayments (Gesamt-Vorauszahlung).
+- "Nachzahlung" means you have to pay the difference, "Guthaben" means you get money back. Don't let the minus sign confuse you, it is just part of the calculation.
+- Many residents saw a noticeably bigger property tax (Grundsteuer) share in the 2025 statement, after the property tax reform took effect in 2025.
+- If something looks wrong, for example costs from before you moved in, have the statement checked before you pay, for example by a tenants' association such as the [Berliner Mieterverein](https://www.berliner-mieterverein.de/).
 
 ## Heating and water costs
 

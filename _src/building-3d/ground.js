@@ -9,8 +9,20 @@ const GROUND_COLORS = {
   night: { base: '#494235', walk: '#585043', road: '#36302a', lane: '#8a8070', plaza: '#524a3d', lawn: '#3b4e34', lawnEdge: '#46603e', sand: '#64563f', river: '#21465e', river2: '#1b3a4f', bank: '#3c4b33', footprint: '#433b31' },
 };
 
-export function buildGround(theme) {
-  const C = Object.fromEntries(Object.entries(GROUND_COLORS[theme]).map(([k, v]) => [k, new Color(v)]));
+// What a season changes on the ground: snow in winter, the colour of the grass and the river otherwise
+const GROUND_SEASONS = {
+  winter: {
+    day: { base: '#eef2f5', walk: '#f7f9fb', road: '#d3d9df', lane: '#eef2f5', plaza: '#f1f4f7', lawn: '#fafbfc', lawnEdge: '#e2e8ee', sand: '#eef1f4', river: '#8fafc2', river2: '#7797ad', bank: '#e9eef2', footprint: '#d8dee5' },
+    night: { base: '#3a4351', walk: '#465062', road: '#2b323d', lane: '#6f7c8d', plaza: '#414a59', lawn: '#4d586a', lawnEdge: '#3f4958', sand: '#444e5e', river: '#1b3c55', river2: '#163247', bank: '#434d5d', footprint: '#353d4a' },
+  },
+  spring: { day: { lawn: '#c6e2a4', lawnEdge: '#b1d48d', bank: '#d1e7b8' }, night: { lawn: '#3f5636', lawnEdge: '#4a6840' } },
+  summer: { day: { lawn: '#bdd88f', lawnEdge: '#a6c979', river: '#a2cde1', river2: '#82b8d3', sand: '#f0dcae', bank: '#c9dda9' }, night: {} },
+  autumn: { day: { lawn: '#d3d6a3', lawnEdge: '#c4c68a', bank: '#d9d7b1' }, night: {} },
+};
+
+export function buildGround(theme, season) {
+  const colors = { ...GROUND_COLORS[theme], ...((GROUND_SEASONS[season] || {})[theme] || {}) };
+  const C = Object.fromEntries(Object.entries(colors).map(([k, v]) => [k, new Color(v)]));
   const pos = [], col = [];
   const P = (u, v) => toWorld(u, v);
   const push = (x, z, y, c) => { pos.push(x, y, z); col.push(c.r, c.g, c.b); };

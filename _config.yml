@@ -4,7 +4,7 @@ description: Useful information for the residents of Wasserstadt Spindlersfeld i
 url: https://wasserstadtspindlersfeld.github.io
 baseurl: /home   # change to "" if the site ever moves to its own domain
 lang: en
-theme: null      # the design lives in _layouts, _includes and assets/css/site.css
+theme: null      # the design lives in _layouts, _includes and assets/css (site.css, and seasons.css for the seasons)
 
 plugins:
   - jekyll-relative-links

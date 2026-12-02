@@ -1,0 +1,55 @@
+{%- comment -%}
+  What the seasons need in the page itself (the rest is assets/css/seasons.css).
+  Winter: the filters turn a copy of a headline into the snow lying on its letters: the copy is pushed up
+  and made uneven, and everything the letters cover or hang over is cut away, so snow only lies
+  where it could have fallen: on the tops open to the sky, never inside a letter's bowl or under
+  the arm of an f. What is left is a thin cap, lit from the upper left as a rounded surface, white on
+  top and blue-grey in its own shade. -s is for smaller type. Each line of "sizes": name, push,
+  unevenness, roundness, depth, and how far down the letters shelter what is under them (in steps
+  of a given size).
+{%- endcomment -%}
+<svg class="season-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  {%- assign sizes = "l,5.5,7,2.4,2.8,4.5,12|s,3.2,4.5,1.6,2,3,9" | split: "|" %}
+  {%- for size in sizes %}{% assign v = size | split: "," %}{% assign steps = v[6] | plus: 0 %}
+  <filter id="season-snow-{{ v[0] }}" x="-3%" y="-30%" width="106%" height="160%" color-interpolation-filters="sRGB">
+    {%- for k in (1..steps) %}
+    <feOffset in="SourceAlpha" dy="{{ v[5] | times: k }}" result="under{{ k }}"/>
+    {%- endfor %}
+    <feMerge result="sheltered"><feMergeNode in="SourceAlpha"/>{% for k in (1..steps) %}<feMergeNode in="under{{ k }}"/>{% endfor %}</feMerge>
+    <feTurbulence type="fractalNoise" baseFrequency="0.03 0.07" numOctaves="2" seed="4"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 .5  0 1 0 0 0  0 0 1 0 0  0 0 0 0 1" result="uneven"/>
+    <feOffset in="SourceAlpha" dy="-{{ v[1] }}" result="pushed"/>
+    <feDisplacementMap in="pushed" in2="uneven" scale="{{ v[2] }}" xChannelSelector="R" yChannelSelector="G"/>
+    <feComposite in2="sheltered" operator="out"/>
+    <feGaussianBlur stdDeviation="0.9"/>
+    <feComponentTransfer result="cap"><feFuncA type="linear" slope="7" intercept="-2.8"/></feComponentTransfer>
+    <feGaussianBlur in="cap" stdDeviation="{{ v[3] }}" result="dome"/>
+    <feDiffuseLighting in="dome" surfaceScale="{{ v[4] }}" diffuseConstant="1.06" lighting-color="#fff"><feDistantLight azimuth="235" elevation="52"/></feDiffuseLighting>
+    <feColorMatrix type="matrix" values="0.46 0 0 0 0.58  0.40 0 0 0 0.64  0.28 0 0 0 0.75  0 0 0 1 0" result="shaded"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="9"/>
+    <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.33 0.33 0.33 0 0" result="grain"/>
+    <feComposite in="shaded" in2="grain" operator="arithmetic" k1="0" k2="1.02" k3="0" k4="-0.02"/>
+    <feComposite in2="cap" operator="in" result="snow"/>
+    <feGaussianBlur in="cap" stdDeviation="1.5"/>
+    <feOffset dx="0.5" dy="1.4"/>
+    <feComponentTransfer result="shadow"><feFuncR type="discrete" tableValues="0.05"/><feFuncG type="discrete" tableValues="0.09"/><feFuncB type="discrete" tableValues="0.16"/><feFuncA type="linear" slope="0.2"/></feComponentTransfer>
+    <feMerge><feMergeNode in="shadow"/><feMergeNode in="snow"/></feMerge>
+  </filter>
+  {%- endfor %}
+  {%- comment -%}
+    Spring: rain on the glass of the photo. The picture of the drops says how far each one bends
+    the view through it, and the filter moves the photo's pixels by that much, so every drop holds
+    a small, upside-down picture of the scene. Until the picture has loaded (site.js gives it its
+    address in spring only) the flat grey under it bends nothing. Each line: name, the size of the
+    screen it is for, the picture, how far it bends.
+  {%- endcomment -%}
+  {%- assign panes = "l,(min-width: 720px),wide,60|s,(max-width: 719.98px),tall,50" | split: "|" %}
+  {%- for pane in panes %}{% assign v = pane | split: "," %}
+  <filter id="season-rain-{{ v[0] }}" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+    <feFlood flood-color="#808080" result="flat"/>
+    <feImage data-media="{{ v[1] }}" data-href="{{ '/assets/img/seasons/spring/glass-map-' | append: v[2] | append: '.webp' | relative_url }}" preserveAspectRatio="xMidYMid slice" result="drops"/>
+    <feMerge result="bend"><feMergeNode in="flat"/><feMergeNode in="drops"/></feMerge>
+    <feDisplacementMap in="SourceGraphic" in2="bend" scale="{{ v[3] }}" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+  {%- endfor %}
+</svg>

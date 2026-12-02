@@ -37,6 +37,17 @@ Sections
 | Phone | [030 - 67 19 88 88](tel:03067198888) |
 | Website | [https://www.doctolib.de/allgemeiner-chirurg/berlin/karsten-lange-berlin?pid=practice-223319](https://www.doctolib.de/allgemeiner-chirurg/berlin/karsten-lange-berlin?pid=practice-223319) |
 
+### Haut- und Laserzentrum Berlin-Köpenick
+
+Dermatologists. Book early, the next free appointment can be weeks away.
+
+| | |
+|-|-|
+| Branch | Dermatology |
+| Address | [Wendenschloßstraße 324, 12557 Berlin](https://www.google.com/maps/search/?api=1&query=Wendenschlo%C3%9Fstra%C3%9Fe+324%2C+12557+Berlin) |
+| Phone | [030 655 61 62](tel:0306556162) |
+| Website | [https://www.laserzentrum-koepenick.de](https://www.laserzentrum-koepenick.de) |
+
 ## Vets / animal clinic
 
 ### AniCura Berlin-Biesdorf GbmH
@@ -65,6 +76,10 @@ Professional copy service, you can print hundreds of pages - colored or black an
 | Opening hours | Mo-Fr 08-20, Sa 10-17 |
 | Address | [Rudower Ch 25, 12489 Berlin](https://maps.app.goo.gl/TJYN7PYK571JE2Rk6) |
 | Website | [http://www.csvcopy.de/](http://www.csvcopy.de/) |
+
+### dm drugstore
+
+Just a few pages? Many dm drugstores have self-service photo terminals that also print documents from your phone or a USB stick.
 
 ## Garbage collection and recycling
 

@@ -8,6 +8,10 @@ Typische Themen:
 - Probleme mit Schlüsseln (verloren, gestohlen)
 - Streichen
 - Lampen anbringen
+- Zählerstände (Strom)
+- Abstellräume und Stellplätze in der Tiefgarage: frag, welche frei sind
+- Den Keller für Internet-Techniker aufschließen
+- Kaputte Haustüren, Schlösser oder das Garagentor
 - alles andere, was die Hausverwaltung betrifft
 
 ### Allgemeiner Kontakt {#general-contact}
@@ -16,7 +20,7 @@ Typische Themen:
 
 | | |
 |-|-|
-| Telefon (Mo-Fr, 9-15 Uhr) | [030 449 65 90](tel:0304496590) |
+| Telefon (Mo-Fr, 9-12 und 12:30-15 Uhr) | [030 449 65 90](tel:0304496590) |
 | E-Mail | [office@bock-hausservice.de](mailto:office@bock-hausservice.de) |
 | Notfall-Hotline (rund um die Uhr) | [0171-424 07 00](tel:01714240700) |
 | Website | [https://bock-hausservice-gmbh.de](https://bock-hausservice-gmbh.de) |
@@ -39,6 +43,8 @@ Themen:
 - Tiefgarage
 - Abstellraum
 - Allgemeine Fragen zum Mietverhältnis
+
+Für einen Abstellraum oder einen Stellplatz fragst du zuerst bei Bock, was frei ist. Den Vertrag schickt dir dann Hilpert. Hilpert antwortet manchmal erst nach ein paar Wochen, für Alltägliches fängst du also am besten bei Bock an.
 
 | | |
 |-|-|

@@ -29,6 +29,8 @@ en:
   # home page
   district: On the Spree
   hero_alt: The Ringbau from above in autumn, with the Spree behind it
+  hero_alt_spring: The Ringbau from above in spring, with the trees in blossom
+  hero_alt_summer: The Ringbau from above in summer, with the Spree behind it
   hero_alt_winter: The Ringbau from above, dressed up for Christmas
   hero_chip: The old Spindler dye works
   find_door: Find<br>a door
@@ -94,6 +96,8 @@ de:
   # home page
   district: An der Spree
   hero_alt: Der Ringbau von oben im Herbst, dahinter die Spree
+  hero_alt_spring: Der Ringbau von oben im Frühling, die Bäume stehen in Blüte
+  hero_alt_summer: Der Ringbau von oben im Sommer, dahinter die Spree
   hero_alt_winter: Der Ringbau von oben, weihnachtlich geschmückt
   hero_chip: Die alte Spindler-Färberei
   find_door: Tür<br>finden

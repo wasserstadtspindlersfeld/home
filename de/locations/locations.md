@@ -37,6 +37,17 @@ Bereiche
 | Telefon | [030 - 67 19 88 88](tel:03067198888) |
 | Website | [https://www.doctolib.de/allgemeiner-chirurg/berlin/karsten-lange-berlin?pid=practice-223319](https://www.doctolib.de/allgemeiner-chirurg/berlin/karsten-lange-berlin?pid=practice-223319) |
 
+### Haut- und Laserzentrum Berlin-Köpenick {#haut--und-laserzentrum-berlin-köpenick}
+
+Hautärzte. Buch am besten früh, der nächste freie Termin kann ein paar Wochen entfernt sein.
+
+| | |
+|-|-|
+| Fachrichtung | Dermatologie |
+| Adresse | [Wendenschloßstraße 324, 12557 Berlin](https://www.google.com/maps/search/?api=1&query=Wendenschlo%C3%9Fstra%C3%9Fe+324%2C+12557+Berlin) |
+| Telefon | [030 655 61 62](tel:0306556162) |
+| Website | [https://www.laserzentrum-koepenick.de](https://www.laserzentrum-koepenick.de) |
+
 ## Tierärzte {#vets--animal-clinic}
 
 ### AniCura Berlin-Biesdorf GmbH {#anicura-berlin-biesdorf-gbmh}
@@ -65,6 +76,10 @@ Ein professioneller Copyshop: Hier kannst du auch Hunderte Seiten drucken lassen
 | Öffnungszeiten | Mo-Fr 8-20 Uhr, Sa 10-17 Uhr |
 | Adresse | [Rudower Chaussee 25, 12489 Berlin](https://maps.app.goo.gl/TJYN7PYK571JE2Rk6) |
 | Website | [http://www.csvcopy.de/](http://www.csvcopy.de/) |
+
+### dm-Drogerie {#dm-drugstore}
+
+Nur ein paar Seiten? Viele dm-Filialen haben Fotoautomaten, die auch Dokumente von deinem Handy oder einem USB-Stick drucken.
 
 ## Müll und Recycling {#garbage-collection-and-recycling}
 

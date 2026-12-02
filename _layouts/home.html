@@ -27,21 +27,55 @@ layout: default
   <section class="home-top" aria-labelledby="hero-title">
     <div class="hero-copy">
       <p class="tag"><span class="tag-name">Berlin-Köpenick</span><span class="tag-district">{{ t.district }}</span></p>
-      <h1 class="hero-title" id="hero-title"><span class="hero-pre">Wasserstadt</span> <span class="hero-main">Spindlersfeld</span></h1>
+      <h1 class="hero-title" id="hero-title"><span class="hero-pre" data-text="Wasserstadt">Wasserstadt</span> <span class="hero-main" data-text="Spindlersfeld">Spindlersfeld</span></h1>
     </div>
 
     <figure class="hero-photo">
-      <img id="hero-img" src="{{ img }}hero-autumn-1200.webp" srcset="{{ img }}hero-autumn-800.webp 800w, {{ img }}hero-autumn-1200.webp 1200w, {{ img }}hero-autumn-1792.webp 1792w" sizes="(min-width: 1280px) 900px, (min-width: 1024px) calc((100vw - 64px) * 0.74), (min-width: 720px) calc((100vw - 64px) * 1.12), calc((100vw - 32px) * 1.43)" width="1792" height="1008" fetchpriority="high" alt="{{ t.hero_alt }}">
+      {%- assign hero_sizes = "(min-width: 1280px) 900px, (min-width: 1024px) calc((100vw - 64px) * 0.74), (min-width: 720px) calc((100vw - 64px) * 1.12), calc((100vw - 32px) * 1.43)" %}
+      <img id="hero-img" sizes="{{ hero_sizes }}" width="1792" height="1008" fetchpriority="high" alt="">
+      <noscript><img src="{{ img }}hero-autumn-1200.webp" srcset="{{ img }}hero-autumn-800.webp 800w, {{ img }}hero-autumn-1200.webp 1200w, {{ img }}hero-autumn-1792.webp 1792w" sizes="{{ hero_sizes }}" width="1792" height="1008" alt="{{ t.hero_alt }}"></noscript>
       <figcaption class="hero-chip"><b>1873</b>{{ t.hero_chip }}</figcaption>
       <script>
+        // The photo follows the season, which the head of the page has already picked. The Christmas
+        // photo shows only while the site wears its Christmas dress (1 December to 6 January); for the
+        // rest of the winter the autumn photo stays, under a wintry light (assets/css/seasons.css).
         (function () {
-          var d = new Date(), m = d.getMonth();
-          if (m === 11 || (m === 0 && d.getDate() <= 6)) {
-            var i = document.getElementById('hero-img');
-            i.srcset = '{{ img }}hero-winter-800.webp 800w, {{ img }}hero-winter-1200.webp 1200w, {{ img }}hero-winter-1536.webp 1536w';
-            i.src = '{{ img }}hero-winter-1200.webp';
-            i.alt = '{{ t.hero_alt_winter }}';
-          }
+          var d = document.documentElement, s = d.getAttribute('data-season') || 'autumn';
+          if (s === 'winter' && !d.hasAttribute('data-festive')) s = 'autumn';
+          var photo = {
+            spring: { widths: [800, 1200, 1536], alt: {{ t.hero_alt_spring | jsonify }} },
+            summer: { widths: [800, 1200, 1600], alt: {{ t.hero_alt_summer | jsonify }} },
+            autumn: { widths: [800, 1200, 1792], alt: {{ t.hero_alt | jsonify }} },
+            winter: { widths: [800, 1200, 1536], alt: {{ t.hero_alt_winter | jsonify }} }
+          }[s], i = document.getElementById('hero-img'), base = '{{ img }}hero-' + s + '-';
+          i.srcset = photo.widths.map(function (w) { return base + w + '.webp ' + w + 'w'; }).join(', ');
+          i.src = base + '1200.webp';
+          i.alt = photo.alt;
+          i.setAttribute('data-photo', s);
+
+          // The photo comes in only once it can be shown whole, together with the snow on its arch:
+          // until then the window waits (site.css), so it never comes in empty and paints in halfway
+          // through. What lies on its glass (frost, raindrops) is a bigger picture of its own: it forms
+          // on the glass whenever it has arrived (seasons.css). If either is slow, it comes anyway.
+          var f = i.parentNode;
+          var mark = function (name) { var done = false; return function () { if (!done) { done = true; f.classList.add(name); } }; };
+          var go = mark('is-ready'), glass = mark('glass-ready');
+          var ready = function (img) {
+            return new Promise(function (ok) {
+              if (img.complete) ok();
+              else { img.addEventListener('load', ok); img.addEventListener('error', ok); }
+            }).then(function () { return img.decode ? img.decode().catch(function () {}) : null; });
+          };
+          var pictures = function (part) {
+            var bg = getComputedStyle(f, part).backgroundImage, re = /url\("?([^")]+)"?\)/g, m, all = [];
+            while ((m = re.exec(bg))) { var pic = new Image(); pic.src = m[1]; all.push(ready(pic)); }
+            return all;
+          };
+          try {
+            Promise.all([ready(i)].concat(pictures('::after'))).then(go, go);
+            Promise.all(pictures('::before')).then(glass, glass);
+          } catch (e) { go(); glass(); }
+          setTimeout(function () { go(); glass(); }, 8000);
         })();
       </script>
     </figure>

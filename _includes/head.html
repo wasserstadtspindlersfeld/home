@@ -5,10 +5,24 @@
 <meta name="theme-color" content="#f5f0e8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#14110e" media="(prefers-color-scheme: dark)">
 <script>
-  // Before the first paint: note that scripts run, and apply a saved light or dark choice
+  // Before the first paint: note that scripts run, pick the season, and apply a saved light or dark choice
   (function () {
     var d = document.documentElement, t = null;
     d.classList.add('js');
+    // The season follows the calendar: winter is December to February, then spring, summer and
+    // autumn, three months each. Adding ?season=spring (or summer, autumn, winter) to an address
+    // previews that season in this browser tab; ?season=auto goes back to the calendar.
+    var now = new Date(), m = now.getMonth(), q = /[?&]season=([a-z]+)/.exec(location.search), s = q && q[1];
+    try {
+      if (s === 'auto') sessionStorage.removeItem('season');
+      else if (s) sessionStorage.setItem('season', s);
+      else s = sessionStorage.getItem('season');
+    } catch (e) {}
+    if (!/^(winter|spring|summer|autumn)$/.test(s)) s = null;
+    var season = s || (m > 10 || m < 2 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn');
+    d.setAttribute('data-season', season);
+    // Christmas dress (the photo, the fairy lights) from 1 December to 6 January, and in a preview of winter
+    if (season === 'winter' && (s || m === 11 || (m === 0 && now.getDate() <= 6))) d.setAttribute('data-festive', '');
     try { t = localStorage.getItem('theme'); } catch (e) {}
     if (t !== 'light' && t !== 'dark') t = null;
     d.setAttribute('data-theme-pref', t || 'system');
@@ -31,4 +45,5 @@
 <link rel="preload" href="{{ '/assets/fonts/d-din-pro-400.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ '/assets/fonts/d-din-pro-800.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+<link rel="stylesheet" href="{{ '/assets/css/seasons.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 <script defer src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

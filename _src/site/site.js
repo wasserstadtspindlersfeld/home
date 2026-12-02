@@ -1,6 +1,7 @@
 // Small enhancements for every page. The site works without this file:
 // it only reshapes the Markdown content into cards, rows and tap-to-open questions.
 import { parseDoor, doorHash } from '../building-3d/door.js';
+import { startSeasons } from './seasons.js';
 
 document.documentElement.classList.add('js');
 
@@ -46,17 +47,18 @@ if (toggle && nav) {
 // on this device. The head of every page applies the saved choice before the first paint.
 const root = document.documentElement;
 const THEMES = ['system', 'light', 'dark'];
-const BAR_COLORS = { light: '#f5f0e8', dark: '#14110e' };
 const savedTheme = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
 let themeSet = root.hasAttribute('data-theme') && THEMES.includes(savedTheme());
+// The browser's own bar takes the colour of the page, which changes with light, dark and the season
+function paintBar() {
+  const paper = getComputedStyle(document.body).backgroundColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', paper));
+}
 function setTheme(pref) {
   if (pref === 'light' || pref === 'dark') { root.dataset.theme = pref; themeSet = true; }
   else if (themeSet) { delete root.dataset.theme; themeSet = false; } // leave a theme we didn't set alone
   root.dataset.themePref = pref;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-    const forDark = (m.getAttribute('media') || '').includes('dark');
-    m.setAttribute('content', BAR_COLORS[pref === 'system' ? (forDark ? 'dark' : 'light') : pref]);
-  });
+  paintBar();
   document.querySelectorAll('[data-appearance] input').forEach((i) => { i.checked = i.value === pref; });
 }
 setTheme(THEMES.includes(savedTheme()) ? savedTheme() : 'system');
@@ -69,6 +71,7 @@ document.querySelectorAll('[data-appearance]').forEach((group) => group.addEvent
   document.startViewTransition(() => setTheme(pref)).finished.finally(() => root.classList.remove('vt-theme'));
 }));
 window.addEventListener('storage', (e) => { if (e.key === 'theme') setTheme(THEMES.includes(e.newValue) ? e.newValue : 'system'); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', paintBar);
 window.addEventListener('pageshow', (e) => { if (e.persisted) setTheme(THEMES.includes(savedTheme()) ? savedTheme() : 'system'); });
 
 // Switching language keeps your place: an open question or a door number on the map has the
@@ -297,3 +300,6 @@ if (finder) {
     help.innerHTML = original;
   });
 }
+
+// Snow, rain, light and shade, depending on the season
+startSeasons();

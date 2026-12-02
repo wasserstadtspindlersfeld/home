@@ -343,11 +343,14 @@ function createViewer(root, data, ui, reduceMotion) {
     t.needsUpdate = true;
     return t;
   };
+  // the season the page is in (head.html picks it): snow on the roofs and the ground in winter,
+  // blossom, full leaf or turning leaves on the trees, and the grass and the river to match
+  const season = document.documentElement.dataset.season || 'autumn';
   const facadeScale = small ? 1 : 2;
-  const facadeTex = arrayTexture(facadeLayers(false, facadeScale));
+  const facadeTex = arrayTexture(facadeLayers(false, facadeScale, season));
   let glowTex = null; // the lit windows are drawn the first time the page goes dark
   const noGlow = arrayTexture({ data: new Uint8Array(4 * FACADE_LAYERS.length), width: 1, height: 1, depth: FACADE_LAYERS.length });
-  const roofTex = new CanvasTexture(roofCanvas(false));
+  const roofTex = new CanvasTexture(roofCanvas(false, season));
   roofTex.colorSpace = SRGBColorSpace;
   roofTex.wrapS = roofTex.wrapT = RepeatWrapping;
   roofTex.anisotropy = maxAniso;
@@ -395,7 +398,14 @@ function createViewer(root, data, ui, reduceMotion) {
     canopy.setMatrixAt(i, mtx);
     mtx.compose(ps.set(x, 1.5, z), q.identity(), sc.set(1, 1, 1));
     trunks.setMatrixAt(i, mtx);
-    canopy.setColorAt(i, leaf.setHSL(0.26 + ((u + v) % 7) * 0.008, 0.28, 0.62 - ((u * 3 + v) % 5) * 0.025));
+    const a = (u + v) % 7, b = (u * 3 + v) % 5, c = (u * 7 + v * 3) % 10; // steady "random" numbers per tree
+    if (season === 'winter') leaf.setHSL(0.58, 0.1, 0.9 - b * 0.012);                                  // crowns under snow
+    else if (season === 'spring') c < 4 ? leaf.setHSL(0.93 + a * 0.004, 0.62, 0.84 - b * 0.012)         // in blossom
+      : leaf.setHSL(0.25 + a * 0.008, 0.42, 0.66 - b * 0.02);                                         // fresh green
+    else if (season === 'summer') leaf.setHSL(0.27 + a * 0.008, 0.36, 0.5 - b * 0.025);                // full leaf
+    else if (c < 8) leaf.setHSL([0.13, 0.1, 0.07, 0.04][c % 4] + a * 0.003, 0.68, 0.56 - b * 0.02);     // turning
+    else leaf.setHSL(0.24 + a * 0.008, 0.3, 0.58 - b * 0.025);                                        // and a few still green
+    canopy.setColorAt(i, leaf);
   });
   canopy.castShadow = true; trunks.castShadow = true;
   scene.add(canopy, trunks);
@@ -421,14 +431,16 @@ function createViewer(root, data, ui, reduceMotion) {
     if (sceneBtn) sceneBtn.setAttribute('aria-pressed', String(isDark));
     if (isDark === dark) return;
     dark = isDark;
-    const C = MODEL_COLORS[dark ? 'night' : 'day'];
-    const bg = getComputedStyle(stage).getPropertyValue('--b3d-bg').trim() || (dark ? '#141110' : '#ece5da');
+    const C = { ...MODEL_COLORS[dark ? 'night' : 'day'] };
+    if (season === 'winter') Object.assign(C, dark ? { cap: '#566070', roofboxTop: '#566070' } : { cap: '#eef2f5', roofboxTop: '#f3f6f9' }); // snow on the parapets
+    // the stage's own background, as the browser resolved it (it changes with light, dark and the season)
+    const bg = getComputedStyle(stage).backgroundColor || (dark ? '#141110' : '#ece5da');
     scene.background = new Color(bg);
     scene.fog = new Fog(bg, 700, 1500);
     baseGround.material.color.set(bg);
     groundMat.uBg.value.copy(srgb(bg));
     ground.geometry.dispose();
-    ground.geometry = buildGround(dark ? 'night' : 'day');
+    ground.geometry = buildGround(dark ? 'night' : 'day', season);
     // night is moonlight: a soft cool sky and a weak moon, so the street plan still reads
     hemi.color.set(dark ? 0x7a7c8c : 0xffffff);
     hemi.groundColor.set(dark ? 0x241f1b : 0xe9dfd2);
@@ -442,7 +454,7 @@ function createViewer(root, data, ui, reduceMotion) {
     recolor(model.geometry, model.roles, C);
     canopy.material.color.set(dark ? 0x4a5a46 : 0xffffff);
     trunks.material.color.set(C.trunk);
-    roofTex.image = roofCanvas(dark);
+    roofTex.image = roofCanvas(dark, season);
     roofTex.needsUpdate = true;
     renderer.shadowMap.needsUpdate = true;
     requestRender();

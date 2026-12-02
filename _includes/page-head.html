@@ -6,5 +6,5 @@
   {%- if kicker %}
   <p class="kicker">{% if icon %}<span class="kicker-arch"{% if section_n %} style="view-transition-name: arch-{{ section_n }}"{% endif %}>{% include icon.html name=icon weight=2 %}</span>{% endif %}{% if section_n %}<span class="kicker-num">0{{ section_n }}</span>{% endif %}<span>{{ kicker }}</span></p>
   {%- endif %}
-  <h1 class="page-title">{{ page.title }}</h1>
+  <h1 class="page-title" data-text="{{ page.title | escape }}">{{ page.title }}</h1>
 </header>

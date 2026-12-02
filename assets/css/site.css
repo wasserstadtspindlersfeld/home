@@ -1177,6 +1177,9 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
   .hero-main { animation-delay: 0.08s; }
   .hero-photo { animation-delay: 0.16s; }
   @keyframes rise { from { opacity: 0; translate: 0 26px; } }
+  /* the photo (and the snow on its arch in winter) waits until it can be shown whole: the home page
+     marks it ready once the picture and what lies on its glass have arrived */
+  html.js .hero-photo:not(.is-ready), html.js .hero-photo:not(.is-ready)::after { animation-play-state: paused; }
   @supports (animation-timeline: view()) {
     .reveal, .tile, .qa, .place, .facts, .docs, .door-finder {
       animation: reveal linear both;

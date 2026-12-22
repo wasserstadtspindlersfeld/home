@@ -281,8 +281,9 @@ function createViewer(root, data, ui, reduceMotion) {
   // a CSS colour as 0-1 sRGB components, for the shader colour uniforms
   const srgb = (css) => { const o = {}; new Color(css).getRGB(o, SRGBColorSpace); return new Vector3(o.r, o.g, o.b); };
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  const sharp = Math.min(window.devicePixelRatio || 1, 2);
+  renderer.setPixelRatio(sharp);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -386,6 +387,8 @@ function createViewer(root, data, ui, reduceMotion) {
   });
   canopy.castShadow = true; trunks.castShadow = true;
   scene.add(canopy, trunks);
+  // nearest things first, so the ground is not worked out where the building hides it
+  building.renderOrder = -4; canopy.renderOrder = trunks.renderOrder = -3; ground.renderOrder = -2; baseGround.renderOrder = -1;
 
   // --- theme
   const MODEL_COLORS = {
@@ -438,9 +441,11 @@ function createViewer(root, data, ui, reduceMotion) {
   }
 
   // --- camera + controls
-  const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
-  controls.dampingFactor = 0.09;
+  // OrbitControls moves an unseen camera (`hand`) straight with the finger or the mouse. The camera you see
+  // through follows it softly, by the clock, so it moves evenly on every screen, however often the finger reports.
+  const hand = camera.clone();
+  const controls = new OrbitControls(hand, canvas);
+  controls.enableDamping = false;
   controls.enablePan = !small;
   controls.screenSpacePanning = false;
   controls.minDistance = 70;
@@ -497,48 +502,111 @@ function createViewer(root, data, ui, reduceMotion) {
     if (!c.width || c.left < s.left + s.width / 2 || c.top > s.bottom || c.bottom < s.top) return 0;
     return (s.right - c.left) / 2; // pixels to move the subject left
   }
+  // a camera place: how far around (theta), how far down from straight above (phi), how far away (r), looking at what
+  const place3 = (theta, phi, r, target) => ({ theta, phi, r, target });
+  const outward = (theta, phi) => new Vector3(Math.sin(phi) * Math.sin(theta), Math.cos(phi), Math.sin(phi) * Math.cos(theta));
   function placeFor(v) {
-    const p = new Vector3(Math.sin(v.polar) * Math.sin(v.azim), Math.cos(v.polar), Math.sin(v.polar) * Math.cos(v.azim));
     const target = v.target.clone();
-    const shift = v.shift || 0;
-    if (shift) {
-      const h = stage.clientHeight || 1;
-      const metres = (shift * 2 * v.dist * Math.tan((camera.fov * Math.PI) / 360)) / h;
-      const right = new Vector3().crossVectors(p.clone().negate(), new Vector3(0, 1, 0)).normalize();
+    if (v.shift) {
+      const metres = (v.shift * 2 * v.dist * Math.tan((camera.fov * Math.PI) / 360)) / (stage.clientHeight || 1);
+      const right = new Vector3().crossVectors(outward(v.azim, v.polar).negate(), new Vector3(0, 1, 0)).normalize();
       target.addScaledVector(right, metres);
     }
-    return { target, position: target.clone().add(p.multiplyScalar(v.dist)) };
+    return place3(v.azim, v.polar, v.dist, target);
+  }
+  const goal = place3(0, 1, 500, new Vector3()), eye = place3(0, 1, 500, new Vector3());
+  const copyPlace = (to, from) => { to.theta = from.theta; to.phi = from.phi; to.r = from.r; to.target.copy(from.target); };
+  function aim(cam, p) {
+    cam.position.copy(p.target).addScaledVector(outward(p.theta, p.phi), p.r);
+    cam.lookAt(p.target);
+  }
+  const shortWay = (from, to) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)); // never the long way round
+  // read where the finger has put the unseen camera
+  const arm = new Vector3();
+  let held = false, spin = { theta: 0, phi: 0 }, trail = [];
+  controls.addEventListener('change', () => {
+    arm.copy(hand.position).sub(controls.target);
+    goal.r = arm.length();
+    goal.phi = Math.acos(Math.min(1, Math.max(-1, arm.y / goal.r)));
+    goal.theta = shortWay(goal.theta, Math.atan2(arm.x, arm.z));
+    goal.target.copy(controls.target);
+    if (held) { const t = performance.now(); trail.push([t, goal.theta, goal.phi]); while (trail.length > 2 && t - trail[0][0] > 90) trail.shift(); }
+    requestRender();
+  });
+  controls.addEventListener('start', () => {
+    if (flight || spin.theta || spin.phi) copyPlace(goal, eye); // a touch stops it right there
+    if (flight) { tweens.delete(flight); flight = null; }
+    aim(hand, goal); controls.target.copy(goal.target);
+    held = true; spin.theta = spin.phi = 0; trail = [];
+  });
+  // let go while it still moves, and it rolls on and slows down by itself
+  controls.addEventListener('end', () => {
+    held = false;
+    const [a, b] = [trail[0], trail[trail.length - 1]];
+    if (!reduceMotion && a && b[0] - a[0] > 8 && performance.now() - b[0] < 50) {
+      const cap = (v) => Math.min(0.006, Math.max(-0.006, v)); // radians per millisecond
+      spin.theta = cap((b[1] - a[1]) / (b[0] - a[0])); spin.phi = cap((b[2] - a[2]) / (b[0] - a[0]));
+    }
+    requestRender();
+  });
+  // one step of the camera; true while it still moves
+  function follow(dt) {
+    if (flight) return true;
+    let rolling = false;
+    if (!held && (spin.theta || spin.phi)) {
+      goal.theta += spin.theta * dt;
+      goal.phi = Math.min(controls.maxPolarAngle, Math.max(controls.minPolarAngle, goal.phi + spin.phi * dt));
+      const slow = Math.exp(-dt / 320);
+      spin.theta *= slow; spin.phi *= slow;
+      rolling = Math.hypot(spin.theta, spin.phi) > 0.00002;
+      if (!rolling) spin.theta = spin.phi = 0;
+      aim(hand, goal);
+    }
+    const k = reduceMotion ? 1 : 1 - Math.exp(-dt / 55);
+    const away = Math.abs(goal.theta - eye.theta) + Math.abs(goal.phi - eye.phi) + Math.abs(goal.r - eye.r) / goal.r + goal.target.distanceTo(eye.target) / goal.r;
+    if (away < 0.0002) copyPlace(eye, goal);
+    else {
+      eye.theta += (goal.theta - eye.theta) * k; eye.phi += (goal.phi - eye.phi) * k; eye.r += (goal.r - eye.r) * k;
+      eye.target.lerp(goal.target, k);
+    }
+    return rolling || away >= 0.0002;
   }
 
   // --- tweens
   const tweens = new Set();
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   function tween(duration, onUpdate, onDone) {
-    const tw = { t0: performance.now(), duration: reduceMotion ? 0 : duration, onUpdate, onDone };
+    const tw = { at: 0, duration: reduceMotion ? 0 : duration, onUpdate, onDone };
     tweens.add(tw);
     requestRender();
     return tw;
   }
-  function stepTweens(now) {
+  function stepTweens(dt) {
     tweens.forEach((tw) => {
-      const k = tw.duration ? Math.min(1, (now - tw.t0) / tw.duration) : 1;
+      tw.at += dt; // counted in steps, so a hiccup never makes it leap
+      const k = tw.duration ? Math.min(1, tw.at / tw.duration) : 1;
       tw.onUpdate(ease(k), k);
       if (k >= 1) { tweens.delete(tw); tw.onDone && tw.onDone(); }
     });
     return tweens.size > 0;
   }
   let flight = null;
-  function flyTo(view, duration = 1200) {
-    const to = placeFor(view);
-    streetLabels.forEach((st) => { st.cur = null; }); // a new view starts from the usual spots
-    const fromP = camera.position.clone(), fromT = controls.target.clone();
+  // the camera flies in a curve around the building, never through it
+  function flyTo(to, duration = 1200) {
+    const from = { ...eye, target: eye.target.clone() }, theta = shortWay(from.theta, to.theta);
     if (flight) tweens.delete(flight);
+    spin.theta = spin.phi = 0;
     flight = tween(duration, (e) => {
-      camera.position.lerpVectors(fromP, to.position, e);
-      controls.target.lerpVectors(fromT, to.target, e);
-    }, () => { flight = null; });
+      eye.theta = from.theta + (theta - from.theta) * e;
+      eye.phi = from.phi + (to.phi - from.phi) * e;
+      eye.r = from.r + (to.r - from.r) * e;
+      eye.target.lerpVectors(from.target, to.target, e);
+      copyPlace(goal, eye);
+    }, () => {
+      flight = null; aim(hand, goal); controls.target.copy(goal.target);
+      streetLabels.forEach((st) => { st.again = true; }); // in a new view the names go back to their usual spots
+    });
   }
-  controls.addEventListener('start', () => { if (flight) { tweens.delete(flight); flight = null; } });
 
   // --- selection state, animated per part (wing × storey) through the uPart uniform array
   const LIFT = 8;
@@ -690,8 +758,8 @@ function createViewer(root, data, ui, reduceMotion) {
     const x = (proj.x * 0.5 + 0.5) * size.x, y = (-proj.y * 0.5 + 0.5) * size.y;
     const off = x < -30 || y < -40 || x > size.x + 30 || y > size.y + 40; // well outside the stage
     const hidden = !(proj.z > -1 && proj.z < 1) || off || (hideBehind && behind(pos));
-    el.style.setProperty('--x', `${x.toFixed(1)}px`);
-    el.style.setProperty('--y', `${y.toFixed(1)}px`);
+    el.style.setProperty('--x', `${x.toFixed(2)}px`);
+    el.style.setProperty('--y', `${y.toFixed(2)}px`);
     el.classList.toggle('is-hidden', hidden);
     return { x, y, hidden };
   }
@@ -764,22 +832,28 @@ function createViewer(root, data, ui, reduceMotion) {
     if (!onStage(b) || taken.some((t) => overlap(b, t)) || behind(spot.pos)) return null; // only whole, clear names
     return b;
   }
-  function placeStreets(taken) {
+  let late = 0;
+  function placeStreets(taken, now) {
     streetLabels.forEach((st) => {
       if (!st.w) { st.w = st.el.offsetWidth; st.h = st.el.offsetHeight; }
-      // stay put while the current spot still works, so names don't hop around mid-drag
-      let i = st.cur, b = i != null ? fitStreet(st, st.spots[i], taken) : null;
-      for (let k = 0; !b && k < st.spots.length; k++) if (k !== st.cur) { i = k; b = fitStreet(st, st.spots[k], taken); }
-      st.el.classList.toggle('is-hidden', !b);
-      if (!b) return;
-      st.cur = i;
+      // stay put while the current spot still works, so names don't hop around mid-drag;
+      // a name that has to move fades out first and comes back at its new spot
+      const old = st.cur, first = () => st.spots.findIndex((s) => fitStreet(st, s, taken));
+      let i = old, b = i != null && !(st.again && first() !== i) ? fitStreet(st, st.spots[i], taken) : null;
+      st.again = false;
+      if (!b && st.shown) { st.shown = false; st.since = now; }
+      if (!b && !(now - st.since < 220)) { i = first(); b = i < 0 ? null : fitStreet(st, st.spots[i], taken); }
+      if (!b && now - st.since < 220 && !late) late = setTimeout(() => { late = 0; requestRender(); }, 230);
+      if (!b) { st.el.classList.add('is-hidden'); return; }
+      st.cur = i; st.shown = true;
+      st.el.classList.remove('is-hidden');
       taken.push(b);
-      st.el.style.setProperty('--x', `${b.x.toFixed(1)}px`);
-      st.el.style.setProperty('--y', `${b.y.toFixed(1)}px`);
-      st.el.style.setProperty('--r', `${((b.ang * 180) / Math.PI).toFixed(1)}deg`);
+      st.el.style.setProperty('--x', `${b.x.toFixed(2)}px`);
+      st.el.style.setProperty('--y', `${b.y.toFixed(2)}px`);
+      st.el.style.setProperty('--r', `${((b.ang * 180) / Math.PI).toFixed(2)}deg`);
     });
   }
-  function updateLabels() {
+  function updateLabels(now) {
     renderer.getSize(size);
     badges.forEach((b, n) => {
       b.at = place(b.el, b.pos, false);
@@ -800,9 +874,9 @@ function createViewer(root, data, ui, reduceMotion) {
     const marks = at.map((a) => (a.hidden ? null : screenBox(a.x, a.y - 17, 15, 19)));
     marks.forEach((m) => { if (m) taken.push(m); });
     pins.forEach((p, i) => { if (marks[i] && p.el.classList.contains('is-active')) placeAddress(p, at[i], marks[i], taken); });
-    placeStreets(taken);
+    placeStreets(taken, now);
     // compass: angle between "up the screen" on the ground and true north
-    const az = controls.getAzimuthalAngle();
+    const az = eye.theta;
     const fwd = [-Math.sin(az), -Math.cos(az)];
     const ang = Math.atan2(fwd[0] * NORTH[1] - fwd[1] * NORTH[0], fwd[0] * NORTH[0] + fwd[1] * NORTH[1]);
     compass.style.transform = `rotate(${(-ang * 180) / Math.PI}deg)`;
@@ -811,6 +885,16 @@ function createViewer(root, data, ui, reduceMotion) {
   // --- tap to pick a wing
   let down = null;
   canvas.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now() }; stage.dataset.touched = 'true'; });
+  // A finger that lands on a number or a pin turns the model as well, as soon as it moves: the canvas takes over from there
+  let onLabel = null;
+  labelsBox.addEventListener('pointerdown', (e) => { onLabel = e.button ? null : e; });
+  labelsBox.addEventListener('pointermove', (e) => {
+    if (!onLabel || e.pointerId !== onLabel.pointerId || Math.hypot(e.clientX - onLabel.clientX, e.clientY - onLabel.clientY) < 7) return;
+    const { pointerId, pointerType, clientX, clientY, isPrimary } = onLabel;
+    onLabel = null;
+    canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType, clientX, clientY, isPrimary, button: 0, buttons: 1, bubbles: true, cancelable: true }));
+  });
+  for (const type of ['pointerup', 'pointercancel']) labelsBox.addEventListener(type, () => { onLabel = null; });
   canvas.addEventListener('pointerup', (e) => {
     if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 7 || performance.now() - down.t > 450) { down = null; return; }
     down = null;
@@ -844,41 +928,55 @@ function createViewer(root, data, ui, reduceMotion) {
   // --- reset + zoom buttons
   stage.querySelector('.b3d-reset').addEventListener('click', () => ui.select({ wing: null }, 'reset'));
   stage.querySelectorAll('.b3d-zoom').forEach((btn) => btn.addEventListener('click', () => {
-    const k = btn.dataset.dir === 'in' ? 0.72 : 1.38;
-    const to = controls.target.clone().add(camera.position.clone().sub(controls.target).multiplyScalar(k));
-    const len = to.distanceTo(controls.target);
-    if (len < controls.minDistance || len > controls.maxDistance) return;
-    const from = camera.position.clone();
-    if (flight) tweens.delete(flight);
-    flight = tween(380, (e) => camera.position.lerpVectors(from, to, e), () => { flight = null; });
+    const r = goal.r * (btn.dataset.dir === 'in' ? 0.72 : 1.38);
+    if (r < controls.minDistance || r > controls.maxDistance) return;
+    flyTo({ ...goal, r, target: goal.target.clone() }, 380);
   }));
 
-  // --- render loop (renders only when something changes)
-  let raf = 0, dirty = true, onScreen = true;
-  function requestRender() { dirty = true; if (!raf && onScreen) raf = requestAnimationFrame(frame); }
+  // --- render loop: draws only when something changes, and then exactly once for every picture on the screen
+  let raf = 0, dirty = true, onScreen = true, moving = false, last = 0;
+  function wake() { if (!raf && onScreen) raf = requestAnimationFrame(frame); }
+  function requestRender() { dirty = true; wake(); }
   function frame(now) {
     raf = 0;
-    const animating = stepTweens(now);
-    const moved = controls.update();
-    if (animating || moved || dirty) {
+    const gap = moving ? now - last : 16, dt = Math.min(50, Math.max(1, gap));
+    last = now;
+    const animating = stepTweens(dt), turning = follow(dt), was = moving;
+    moving = animating || turning || held;
+    if (moving) keepUp(was ? gap : 0);
+    else if (renderer.getPixelRatio() !== sharp) { dirty = false; setSharpness(sharp); } // at rest it is always drawn in full
+    if (animating || turning || dirty) {
       dirty = false;
-      const d = camera.position.distanceTo(controls.target); // fog only reaches the far horizon
-      if (scene.fog) { scene.fog.near = d * 1.3; scene.fog.far = d * 2.6; }
+      aim(camera, eye);
+      if (scene.fog) { scene.fog.near = eye.r * 1.3; scene.fog.far = eye.r * 2.6; } // fog only reaches the far horizon
       renderer.render(scene, camera);
-      updateLabels();
+      updateLabels(now);
     }
-    if (animating || moved) raf = requestAnimationFrame(frame);
+    if (moving) wake();
   }
-  controls.addEventListener('change', requestRender);
-  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; if (onScreen) requestRender(); }).observe(stage);
+  // On a slow phone or computer the moving picture gets a little less fine, until it keeps up with the screen.
+  // Where that does not help (a screen that only shows 30 pictures a second), it stays fine.
+  let fine = sharp, pace = 0, count = 0, before = 0, fruitless = 0;
+  const setSharpness = (ratio) => { renderer.setPixelRatio(ratio); dirty = true; };
+  function keepUp(gap) {
+    if (renderer.getPixelRatio() !== fine) { setSharpness(fine); count = 0; }
+    if (!gap || gap > 400 || fruitless > 1) { count = 0; return; }
+    pace = count++ ? pace + (gap - pace) * 0.15 : gap;
+    if (count < 14 || pace < 19.5 || fine <= sharp * 0.45) return;
+    fruitless = before && pace > before * 0.94 ? fruitless + 1 : 0;
+    before = pace; count = 0;
+    fine = fruitless > 1 ? sharp : Math.max(sharp * 0.45, fine * 0.8);
+  }
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; moving = false; if (onScreen) requestRender(); }).observe(stage);
 
   function resize() {
     const w = stage.clientWidth, h = stage.clientHeight;
     overlayBoxes = null;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
+    camera.aspect = hand.aspect = w / h;
     camera.updateProjectionMatrix();
+    hand.updateProjectionMatrix();
     requestRender();
   }
   new ResizeObserver(resize).observe(stage);
@@ -896,14 +994,14 @@ function createViewer(root, data, ui, reduceMotion) {
 
   // --- intro: start straight above, like the printed map, then tilt into 3D
   const home = placeFor(viewFor({ wing: null }));
-  camera.position.copy(home.target).add(new Vector3(0.01, fitDistance(118) * 1.02, 0.4));
-  controls.target.copy(home.target);
-  controls.update();
+  copyPlace(eye, place3(0.02, 0.002, fitDistance(118) * 1.02, home.target));
+  copyPlace(goal, eye);
+  aim(hand, goal); controls.target.copy(goal.target);
   let introDone = false;
   let pending = null;
   setTimeout(() => { stage.dataset.quiet = 'true'; }, 9000); // the gesture hint fades after a while
   setTimeout(() => {
-    flyTo(viewFor(pending || { wing: null }), 1900);
+    flyTo(placeFor(viewFor(pending || { wing: null })), 1900);
     setTimeout(() => { introDone = true; }, reduceMotion ? 0 : 1900);
   }, reduceMotion ? 0 : 350);
 
@@ -915,7 +1013,7 @@ function createViewer(root, data, ui, reduceMotion) {
       const picked = selection.wing != null || selection.laundry != null;
       if (!introDone) { pending = picked ? selection : null; return; }
       if (source === 'tap' && picked) { requestRender(); return; } // keep the camera where the user put it
-      flyTo(viewFor(selection));
+      flyTo(placeFor(viewFor(selection)));
     },
     render: requestRender,
   };

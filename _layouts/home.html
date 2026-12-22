@@ -113,47 +113,46 @@ layout: default
   <section class="front" aria-labelledby="front-title">
     <h2 class="sr-only" id="front-title">{{ t.sections_label }}</h2>
     <div class="front-roof" aria-hidden="true"></div>
-    {%- comment %} the films behind the eight windows: by day and by night, .mp4 and .webm {% endcomment %}
+    {%- comment %} The door search: a small sign in the brickwork. The bricks make room for it when it opens (_src/site/finder.js). Without scripts it is open. {% endcomment %}
+    <div class="front-door">
+      <form class="door-finder" action="{{ lp | append: '/maps/maps.html' | relative_url }}" autocomplete="off">
+        <button type="button" class="finder-open" aria-expanded="false" aria-controls="finder-body">{% include icon.html name="door" weight=2 %}<span>{{ t.b3d_find }}</span></button>
+        <div class="finder-clip"><div class="finder-body" id="finder-body">
+          <div class="finder-row">
+            <input id="home-door" name="door" inputmode="decimal" enterkeyhint="go" placeholder="1.2.3" aria-label="{{ t.b3d_find }}" aria-describedby="home-door-help">
+            <button type="submit" class="finder-go" aria-label="{{ t.show_on_map }}">{% include icon.html name="arrow" weight=2 %}</button>
+          </div>
+          <p class="finder-help" id="home-door-help">{{ t.door_help }}</p>
+        </div></div>
+      </form>
+    </div>
+    {%- comment %} the films behind the eight small windows: by day and by night, .mp4 and .webm {% endcomment %}
     {%- assign films = site.static_files | where_exp: 'f', "f.path contains '/assets/film/windows/'" %}
-    <nav class="front-wall" aria-labelledby="front-title"{% if films.size == 32 %} data-films="{{ '/assets/film/' | relative_url }}"{% endif %} data-pictures="{{ '/assets/img/front/' | relative_url }}">
-      {%- assign pic = '/assets/img/front/' | relative_url %}
+    {%- assign pic = '/assets/img/front/' | relative_url %}
+    <nav class="front-wall" aria-labelledby="front-title"{% if films.size == 32 %} data-films="{{ '/assets/film/' | relative_url }}"{% endif %} data-pictures="{{ pic }}">
+      {%- comment %} The map: the building in a snow globe (_src/site/globe.js, fetched when it comes near). Typing a door number turns it to that wing. {% endcomment %}
+      {%- assign sign = t.windows.map %}
+      <div class="window-large" id="map">
+        <a class="window has-globe" href="{{ lp | append: '/maps/maps.html' | relative_url }}" draggable="false" style="{% for shape in (1..2) %}{% if shape == 1 %}{% assign s = 'low' %}{% else %}{% assign s = 'tall' %}{% endif %}--{{ s }}-day: url('{{ pic }}map-{{ s }}-day.webp'); --{{ s }}-night: url('{{ pic }}map-{{ s }}-night.webp'); --{{ s }}-winter-day: url('{{ pic }}map-{{ s }}-winter-day.webp'); --{{ s }}-winter-night: url('{{ pic }}map-{{ s }}-winter-night.webp'); {% endfor %}">
+          <span class="window-room"></span>
+          <div class="globe" data-globe="{{ '/assets/js/globe.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-pictures="{{ '/assets/img/globe/' | relative_url }}" data-wings="{{ site.data.building.wings | jsonify | escape }}" data-entrances="{{ site.data.building.entrances | jsonify | escape }}">
+            <div class="globe-view">
+              <div class="globe-stand"></div>
+              <div class="globe-house" role="img" aria-label="{{ t.globe_alt }}"></div>
+              <div class="globe-glass"></div>
+              <p class="globe-pin" hidden></p>
+            </div>
+          </div>
+          <span class="window-sign"><b>{{ sign.title }}</b> <span>{{ sign.line }}</span></span>
+        </a>
+        <button type="button" class="globe-shake" aria-label="{{ t.globe_shake }}" title="{{ t.globe_shake }}" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.6 16.4a7 7 0 1 1 8.8 0M6.4 20.5h11.2l-1.2-4.1H7.6zM9.6 16.2v-3.4L12 10.7l2.4 2.1v3.4M9.4 7.6v.01M13 6.4v.01M15.6 8.9v.01M2.6 7.5a11 11 0 0 0 0 6.5M21.4 7.5a11 11 0 0 1 0 6.5"/></svg></button>
+      </div>
       {%- for w in site.data.front %}
       {%- assign sign = t.windows[w.picture] %}
       <a class="window" href="{{ lp | append: w.url | relative_url }}" data-film="{{ w.picture }}" style="--day: url('{{ pic }}{{ w.picture }}-day.webp'); --night: url('{{ pic }}{{ w.picture }}-night.webp'); --winter-day: url('{{ pic }}{{ w.picture }}-winter-day.webp'); --winter-night: url('{{ pic }}{{ w.picture }}-winter-night.webp')"><span class="window-room"></span><span class="window-sign"><b>{{ sign.title }}</b> <span>{{ sign.line }}</span></span></a>
       {%- endfor %}
     </nav>
     <div class="front-street" role="img" aria-label="{{ t.street_alt }}"></div>
-  </section>
-
-  {%- comment -%} The building in a snow globe (_src/site/globe.js, fetched when it comes near). Typing a door number turns it to that wing. {%- endcomment %}
-  <section class="home-map" id="map" aria-labelledby="map-title">
-    <div class="home-map-copy">
-      <h2 id="map-title">{{ t.map_title }}</h2>
-      <p>{{ t.map_lead }}</p>
-    </div>
-    <div class="globe" data-globe="{{ '/assets/js/globe.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-pictures="{{ '/assets/img/globe/' | relative_url }}" data-wings="{{ site.data.building.wings | jsonify | escape }}" data-entrances="{{ site.data.building.entrances | jsonify | escape }}">
-      <div class="globe-view">
-        <div class="globe-stand"></div>
-        <div class="globe-house" role="img" aria-label="{{ t.globe_alt }}"></div>
-        <div class="globe-glass"></div>
-        <p class="globe-pin" hidden></p>
-      </div>
-      <button type="button" class="globe-shake" hidden>{{ t.globe_shake }}</button>
-    </div>
-    <div class="home-map-find">
-      <form class="door-finder" action="{{ lp | append: '/maps/maps.html' | relative_url }}" autocomplete="off">
-        <div class="finder-head">
-          <label class="finder-label" for="home-door">{{ t.find_door }}</label>
-          <span class="arches" aria-hidden="true"><span class="arch"><b>1</b><em>{{ t.wing }}</em></span><span class="arch"><b>2</b><em>{{ t.floor }}</em></span><span class="arch"><b>3</b><em>{{ t.door }}</em></span></span>
-        </div>
-        <div class="finder-row">
-          <input id="home-door" name="door" inputmode="decimal" enterkeyhint="go" placeholder="1.2.3" aria-describedby="home-door-help">
-          <button type="submit" class="btn btn-round" aria-label="{{ t.show_on_map }}">{% include icon.html name="arrow" weight=2 %}</button>
-        </div>
-        <p class="finder-help" id="home-door-help">{{ t.door_help }}</p>
-      </form>
-      <a class="text-link" href="{{ lp | append: '/maps/maps.html' | relative_url }}">{{ t.map_open }}{% include icon.html name="arrow" weight=2 %}</a>
-    </div>
   </section>
 
   <section class="join" id="contribution" aria-labelledby="join-title">

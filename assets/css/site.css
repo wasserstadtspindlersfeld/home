@@ -257,6 +257,7 @@ a { color: var(--link); }
   padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 0;
   pointer-events: none;
 }
+html:not(.js) .masthead { position: static; } /* without scripts the menu is open, and would lie over the page */
 .masthead-bar {
   position: relative;
   display: flex;
@@ -809,26 +810,56 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
   border-radius: 50% 50% var(--r-l) var(--r-l) / 30% 30% var(--r-l) var(--r-l);
   background: var(--paper-2);
 }
-/* "Find a door": a brick panel with three arched windows */
+/* "Find a door": a small enamel sign in the brickwork under the roof. When it opens, the bricks around it move aside
+   (_src/site/finder.js draws that) and the wall below makes room. All lengths are bricks (--brick wide, --row high), so
+   the wall is whole again when it has opened. */
+.front-door { --small: 10; --wide: 14; --brick: calc(100cqi / 8 / var(--n)); --row: calc(var(--brick) * 0.366667); position: relative; z-index: 0; height: calc(var(--row) * 10); margin-top: calc(-1px - 0.5vw / var(--n)); background: var(--front-brick) var(--front-bare) 0 0 / calc(100% / var(--n)) auto; }
+.front-door.is-open { height: calc(var(--row) * var(--rows)); }
+.front-door canvas { position: absolute; left: 0; top: 0; width: 100%; pointer-events: none; }
 .door-finder {
-  position: relative;
-  overflow: hidden;
-  padding: 22px 18px 18px;
-  border-radius: var(--r-xl);
-  background-color: var(--brick);
-  /* running-bond brickwork */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='28'%3E%3Cpath d='M0 .5H48M0 14.5H48M.5 0V14M24.5 14V28' stroke='%23fff' stroke-opacity='.09' fill='none'/%3E%3C/svg%3E");
-  color: var(--on-brick);
-  box-shadow: var(--shadow);
+  position: absolute;
+  left: 50%;
+  top: calc(var(--row) * 2);
+  width: calc(var(--brick) * var(--small));
+  height: calc(var(--row) * 6);
+  translate: -50%;
+  border-radius: calc(var(--brick) * 0.18);
+  background: var(--enamel);
+  box-shadow: inset 0 0 0 calc(var(--brick) * 0.1) var(--enamel), inset 0 0 0 calc(var(--brick) * 0.17) #2d5a4a, 0 2px 4px rgba(40, 10, 0, 0.35), var(--enamel-glow, 0 0 0 transparent);
+  color: #24190f;
 }
-.finder-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.finder-label { display: block; font: 700 1.875rem/1.02 var(--font-display); letter-spacing: 0; }
-.door-finder .arches { flex: none; }
-.door-finder .arch { min-width: 40px; padding: 12px 6px 6px; border-radius: 50% 50% 8px 8px / 20px 20px 8px 8px; background: rgba(255, 248, 242, 0.14); color: var(--on-brick); box-shadow: inset 0 0 0 1px rgba(255, 248, 242, 0.28); }
-.door-finder .arch b { font-size: 1.25rem; }
-.door-finder .arch em { margin-top: 3px; font-size: 0.5rem; }
-.finder-row { display: flex; gap: 8px; margin-top: 18px; }
-.finder-row input, .b3d-finder-row input {
+.front-door.is-open .door-finder { width: calc(var(--brick) * var(--wide)); height: calc(var(--row) * (var(--rows) - 4)); }
+.finder-open { display: flex; align-items: center; justify-content: center; gap: 0.5em; width: 100%; height: calc(var(--row) * 6); padding: 0 calc(var(--brick) * 0.5); border: 0; background: none; color: inherit; font: 700 clamp(1.0625rem, calc(var(--brick) * 0.74), 2.125rem)/1.05 var(--font); letter-spacing: -0.005em; white-space: nowrap; cursor: pointer; }
+.finder-open .icon { flex: none; width: 1.2em; height: 1.2em; color: #2d5a4a; }
+.finder-open::after { content: ""; flex: none; width: 0.42em; height: 0.42em; margin: -0.25em 0.1em 0; border: solid #2d5a4a; border-width: 0 0.13em 0.13em 0; rotate: 45deg; transition: rotate 0.4s var(--ease), margin 0.4s var(--ease); }
+.finder-open[aria-expanded="true"]::after { margin-top: 0.25em; rotate: 225deg; }
+.finder-open:focus-visible { outline: 4px solid #2d5a4a; outline-offset: calc(var(--brick) * -0.3); border-radius: calc(var(--brick) * 0.4); }
+@media (hover: hover) { .finder-open:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; } }
+.finder-clip { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } /* cuts the search to the sign while it grows; the snow on the sign stays whole */
+.finder-body { position: absolute; left: 50%; top: calc(var(--row) * 6); box-sizing: border-box; width: calc(var(--brick) * var(--wide)); padding: 0 max(18px, calc(var(--brick) * 0.75)) max(12px, calc(var(--brick) * 0.5)); translate: -50%; visibility: hidden; }
+.front-door.is-open .finder-body { visibility: visible; pointer-events: auto; }
+/* without scripts it is simply open */
+html:not(.js) .front-door { height: auto; padding-block: calc(var(--row) * 2); }
+html:not(.js) .door-finder { position: static; width: calc(var(--brick) * var(--wide)); height: auto; margin: 0 auto; translate: none; }
+html:not(.js) :is(.finder-clip, .finder-body) { position: static; overflow: visible; pointer-events: auto; }
+html:not(.js) .finder-body { width: auto; translate: none; visibility: visible; }
+html:not(.js) .finder-open { pointer-events: none; }
+html:not(.js) .finder-open::after { content: none; }
+.finder-row { display: flex; gap: 8px; }
+.door-finder input { flex: 1; min-width: 0; height: 56px; padding: 0 16px; border: 2px solid #2d5a4a; border-radius: 10px; background: #fff; color: #24190f; font: 700 1.5rem/1 var(--font); letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.door-finder input::placeholder { color: #8a7a6a; font-weight: 500; }
+.door-finder input:focus { outline: 3px solid color-mix(in srgb, #2d5a4a 45%, transparent); outline-offset: 1px; }
+.finder-go { flex: none; display: grid; place-items: center; width: 60px; height: 56px; border: 0; border-radius: 10px; background: #2d5a4a; color: #fffaf0; cursor: pointer; transition: background-color 0.2s, scale 0.2s; }
+.finder-go .icon { width: 26px; height: 26px; }
+.finder-go:hover { background: #1f4337; }
+.finder-go:active { scale: 0.96; }
+.finder-go:focus-visible { outline: 3px solid #2d5a4a; outline-offset: 3px; }
+.finder-help { margin: 12px 0 0; font-size: 0.9375rem; line-height: 1.4; color: #54463a; text-wrap: pretty; }
+.finder-help b { color: #24190f; font-weight: 700; }
+.door-finder.has-error input { border-color: #b3261e; }
+.door-finder.has-error .finder-help { color: #a11d16; font-weight: 600; }
+
+.b3d-finder-row input {
   flex: 1;
   min-width: 0;
   height: 56px;
@@ -841,21 +872,16 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
 }
-.finder-row input::placeholder, .b3d-finder-row input::placeholder { color: var(--ink-3); opacity: 0.6; }
-.finder-row input:focus, .b3d-finder-row input:focus { outline: none; border-color: var(--ink); }
-.door-finder .btn-round { flex: none; }
-.finder-help, .b3d-help { margin: 12px 0 0; font-size: 0.875rem; line-height: 1.45; }
-.finder-help { color: color-mix(in srgb, var(--on-brick) 82%, transparent); }
-.finder-help b { color: var(--on-brick); font-weight: 600; }
-.door-finder.has-error input { border-color: var(--ink); }
-.door-finder.has-error .finder-help { color: var(--on-brick); font-weight: 600; }
+.b3d-finder-row input::placeholder { color: var(--ink-3); opacity: 0.6; }
+.b3d-finder-row input:focus { outline: none; border-color: var(--ink); }
+.b3d-help { margin: 12px 0 0; font-size: 0.875rem; line-height: 1.45; }
 
 /* The house front: the windows are the menu. One tile is one window, 2.4 x 3.3 bricks' worth of wall, and the
    tiles fit together in any number of columns (--n). The roof repeats once per window; the street below is
    eight windows wide, and narrower screens show the middle of it. All of it is rendered by _src/front/. */
-.front { --n: 2; position: relative; z-index: 2; margin-top: calc(-0.17 * 100vw / var(--n)); font-family: var(--font); }
+.front { --n: 2; container-type: inline-size; position: relative; z-index: 2; margin-top: calc(-0.17 * 100vw / var(--n)); font-family: var(--font); }
 .front-roof { aspect-ratio: calc(2.4 * var(--n)) / 1.32; background: var(--front-roof) 0 0 / calc(100% / var(--n)) 100% repeat-x; }
-.front-wall { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: calc(-1px - 0.5vw / var(--n)); background: var(--front-brick); }
+.front-wall { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: -1px; background: var(--front-brick); }
 .window { position: relative; isolation: isolate; display: block; container-type: inline-size; aspect-ratio: 2.4 / 3.3; overflow: hidden; background: var(--front-brick); color: #24190f; text-decoration: none; }
 /* what stands on the window sill */
 .window::before { content: ""; position: absolute; left: 0; right: 0; top: 52.73%; height: 23.64%; background: var(--front-sill, none) center / 100% 100% no-repeat; }
@@ -872,25 +898,39 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
 .window:is(:hover, :focus-visible)::after { opacity: 1; }
 .window:focus-visible { z-index: 1; outline: 4px solid #fffaf0; outline-offset: -8px; }
 /* the enamel sign under it */
-.window-sign { position: absolute; left: 8.8%; right: 8.8%; bottom: 4.5%; min-height: 16.6%; box-sizing: border-box; display: grid; align-content: center; gap: 1.2cqw; padding: 1.5cqw 3.5cqw; border-radius: 2.2cqw; background: #fffaf0; box-shadow: inset 0 0 0 1.5cqw #fffaf0, inset 0 0 0 2.3cqw #2d5a4a, 0 2px 4px rgba(40, 10, 0, 0.35); text-align: center; text-wrap: balance; }
+.window-sign { position: absolute; left: 8.8%; right: 8.8%; bottom: 4.5%; min-height: 16.6%; box-sizing: border-box; display: grid; align-content: center; gap: 1.2cqw; padding: 1.5cqw 3.5cqw; border-radius: 2.2cqw; background: var(--enamel); box-shadow: inset 0 0 0 1.5cqw var(--enamel), inset 0 0 0 2.3cqw #2d5a4a, 0 2px 4px rgba(40, 10, 0, 0.35), var(--enamel-glow, 0 0 0 transparent); text-align: center; text-wrap: balance; }
 .window-sign b { font: 700 max(8.4cqw, min(0.875rem, 12cqw))/1.05 var(--font); letter-spacing: -0.005em; }
 .window-sign span { display: none; font: 500 max(4.7cqw, min(0.875rem, 9cqw))/1.15 var(--font); color: #54463a; }
-.window:hover .window-sign b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.window:is(:hover, :focus-visible) .window-sign b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
 @container (min-width: 290px) { .window-sign b { font-size: 6.6cqw; } .window-sign span { display: block; } }
 /* the street fades into the page */
 .front-street { margin-top: -1px; aspect-ratio: calc(2.4 * var(--n)) / 3.63; background: var(--front-street-s) center / cover no-repeat; -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent); }
-@media (min-width: 700px) { .front { --n: 4; } .front-street { background-image: var(--front-street-m); } }
-@media (min-width: 1600px) { .front { --n: 8; } .front-street { background-image: var(--front-street-l); } }
+@media (min-width: 700px) { .front { --n: 4; } .front-door { --wide: 22; } .front-street { background-image: var(--front-street-m); } }
+@media (min-width: 1000px) { .front-door { --small: 8; --wide: 16; } }
+@media (min-width: 1600px) { .front { --n: 6; } .front-street { background-image: var(--front-street-l); } }
 
-/* The building in a snow globe, and the door search */
-.home-map { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 8px 48px; padding-top: 36px; }
-.home-map-copy { text-align: center; }
-.home-map-copy p, .join > p { margin: 10px 0 0; font-size: 1.125rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
-.home-map-copy p { max-width: 30em; }
-.globe { width: min(100%, 560px); text-align: center; }
-.globe-view { position: relative; aspect-ratio: 1; margin-bottom: 6%; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+/* The large window, two tiles wide: the building in a snow globe, which is the way to the map. On phones it has a row to
+   itself; from four windows side by side it is two windows high and stands in the middle of the house. */
+.window-large { position: relative; grid-column: span 2; }
+.has-globe { --day: var(--low-day); --night: var(--low-night); --winter-day: var(--low-winter-day); --winter-night: var(--low-winter-night); aspect-ratio: 4.8 / 5.06; }
+.has-globe::before { content: none; }
+.has-globe .window-sign { left: 19.8%; right: 19.8%; bottom: 2.9%; min-height: 13.9%; gap: 0.5cqw; padding: 1cqw 2cqw; border-radius: 1.2cqw; box-shadow: inset 0 0 0 0.75cqw var(--enamel), inset 0 0 0 1.15cqw #2d5a4a, 0 2px 4px rgba(40, 10, 0, 0.35), var(--enamel-glow, 0 0 0 transparent); }
+.has-globe .window-sign b { font-size: max(4.6cqw, 1.125rem); }
+.has-globe .window-sign span { display: block; font-size: max(2.5cqw, 0.8125rem); }
+.globe { position: absolute; left: 15.625%; bottom: 27%; width: 68.75%; pointer-events: none; }
+.globe.can-turn { pointer-events: auto; }
+.globe-view { position: relative; aspect-ratio: 1; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .globe-view:active { cursor: grabbing; }
 .globe-view > div, .globe-view canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (min-width: 700px) {
+  .window-large { grid-area: 1 / 2 / span 2 / span 2; }
+  .has-globe { --day: var(--tall-day); --night: var(--tall-night); --winter-day: var(--tall-winter-day); --winter-night: var(--tall-winter-night); aspect-ratio: auto; height: 100%; }
+  .has-globe .window-sign { left: 15.6%; right: 15.6%; bottom: 7.6%; min-height: 14.5%; gap: 0.8cqw; }
+  .has-globe .window-sign b { font-size: 5.4cqw; }
+  .has-globe .window-sign span { font-size: max(2.9cqw, 0.8125rem); }
+  .globe { bottom: 35.3%; }
+}
+@media (min-width: 1600px) { .window-large { grid-column-start: 3; } }
 /* the winter sky inside the glass: the white flakes need something to be seen against */
 .globe-view::before { content: ""; position: absolute; left: 4.6%; top: 9.1%; width: 90.8%; height: 90.8%; border-radius: 50%; background: var(--globe-sky, linear-gradient(#b9d3ea, #dbe8f3 46%, #eef3f7 62%)); }
 .globe-view > div { background-size: 100% 100%; pointer-events: none; }
@@ -900,14 +940,15 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
 .globe-view > .globe-house.is-live { background-image: none; }
 .globe-pin { position: absolute; left: 0; top: 0; z-index: 1; margin: 0; padding: 9px 14px 10px; border-radius: 13px; background: var(--dye); color: var(--dye-ink); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.45); font: 700 1rem/1.15 var(--font); white-space: nowrap; pointer-events: none; }
 .globe-pin::after { content: ""; position: absolute; left: calc(50% - var(--off, 0px)); bottom: -6px; width: 14px; height: 14px; margin-left: -7px; border-radius: 0 0 4px 0; background: inherit; transform: rotate(45deg); }
-.globe-shake { min-height: 52px; margin-top: 2px; padding: 0 26px; border: 1.5px solid var(--line-2); border-radius: 999px; background: var(--card); color: var(--ink); font: 600 1.0625rem/1 var(--font); cursor: pointer; transition: border-color 0.2s, scale 0.2s; }
-.globe-shake:hover { border-color: var(--ink); }
-.globe-shake:active { scale: 0.96; }
+/* the button that shakes it: a small round enamel plate on the wall, like a doorbell */
+.globe-shake { position: absolute; z-index: 1; right: 4.2%; bottom: 3.1%; display: grid; place-items: center; width: max(44px, 11.4%); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: var(--enamel); box-shadow: inset 0 0 0 3px var(--enamel), inset 0 0 0 5px #2d5a4a, 0 2px 4px rgba(40, 10, 0, 0.35), var(--enamel-glow, 0 0 0 transparent); color: #2d5a4a; cursor: pointer; transition: scale 0.2s; }
+.globe-shake svg { width: 58%; }
+.globe-shake:hover svg { animation: globe-shake 0.5s ease-out; }
+.globe-shake:active { scale: 0.94; }
+.globe-shake:focus-visible { outline: 4px solid #fffaf0; outline-offset: 2px; }
+@media (min-width: 700px) { .globe-shake { right: 2.1%; bottom: 10.7%; } }
 .globe-view.is-shaken { animation: globe-shake 0.7s ease-out; }
 @keyframes globe-shake { 15% { transform: translateX(-14px) rotate(-5deg); } 35% { transform: translateX(13px) rotate(5deg); } 55% { transform: translateX(-9px) rotate(-3deg); } 75% { transform: translateX(6px) rotate(2deg); } }
-.home-map-find { width: 100%; max-width: 560px; margin-top: 26px; text-align: center; }
-.home-map-find .door-finder { text-align: start; }
-.home-map-find .text-link { margin-top: 8px; }
 
 /* How to join in */
 .join { margin-top: 64px !important; padding-top: 40px; border-top: 1px solid var(--line-2); }
@@ -1099,10 +1140,8 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
 }
 .b3d-canvas { display: block; width: 100%; height: 100%; }
 .b3d-labels { position: absolute; inset: 0; overflow: hidden; overflow: clip; pointer-events: none; } /* clip: focusing a label never scrolls the layer */
-.b3d-compass, .b3d-tool, .b3d-hint, .b3d-floors {
-  background: var(--glass);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  backdrop-filter: blur(14px) saturate(1.5);
+.b3d-compass, .b3d-tool, .b3d-hint, .b3d-floors { /* no blur here: it would be worked out anew for every picture while the map turns */
+  background: color-mix(in srgb, var(--card) 92%, transparent);
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--line-2) 70%, transparent), 0 6px 18px -8px rgba(60, 35, 20, 0.35);
 }
 
@@ -1399,7 +1438,7 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
      marks it ready once the picture and what lies on its glass have arrived */
   html.js .hero-photo:not(.is-ready), html.js .hero-photo:not(.is-ready)::after { animation-play-state: paused; }
   @supports (animation-timeline: view()) {
-    .reveal, .qa, .place, .facts, .docs, .door-finder {
+    .reveal, .qa, .place, .facts, .docs {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 70%;
@@ -1448,7 +1487,6 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
   .masthead { padding-inline: 20px; }
   .page-head { padding-top: 46px; }
   .b3d-stage { margin-inline: 0; border: 1px solid var(--line); border-radius: var(--r-xl); aspect-ratio: 4 / 3; }
-  .door-finder { padding: 28px; }
   .hero-photo img { aspect-ratio: 16 / 10; border-radius: 50% 50% var(--r-xl) var(--r-xl) / 26% 26% var(--r-xl) var(--r-xl); }
   .footer-inner { grid-template-columns: auto minmax(0, 1fr); gap: 32px; padding-top: 48px; }
 }
@@ -1486,12 +1524,6 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
   :lang(ru) .hero-main { font-size: min(4.5vw, 4.25rem); }
   .hero-lead { margin-top: 18px; font-size: 1.375rem; }
 
-  .home-map { grid-template-columns: minmax(0, 1fr) minmax(0, 600px); grid-template-areas: "copy globe" "find globe"; justify-items: start; align-items: end; padding-top: 48px; }
-  .home-map-copy { grid-area: copy; text-align: start; }
-  .home-map-copy p { font-size: 1.25rem; }
-  .globe { grid-area: globe; width: 100%; max-width: 600px; align-self: center; }
-  .home-map-find { grid-area: find; align-self: start; max-width: 480px; margin-top: 18px; text-align: start; }
-
   .b3d {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "intro" "stage" "wings" "legend" "places";
@@ -1505,9 +1537,7 @@ a.fact:hover .fact-act { background: var(--brick); color: var(--on-brick); }
     z-index: 2;
     margin: 16px;
     border-color: color-mix(in srgb, var(--line-2) 70%, transparent);
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(16px) saturate(1.5);
-    backdrop-filter: blur(16px) saturate(1.5);
+    background: color-mix(in srgb, var(--card) 94%, transparent); /* no blur: it would have to be worked out anew for every picture while the model turns */
     box-shadow: var(--shadow-l);
   }
   .b3d-finder { align-self: start; justify-self: start; width: 310px; }

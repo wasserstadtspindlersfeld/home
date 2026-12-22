@@ -33,9 +33,6 @@ news_text: "Yeni hesaplayıcımıza sorun. 3, 4 ve 5. bloklar için 2025 fiyatla
 news_go: "Hesapla"
 news_close: "Bu mesajı kapat"
 street_alt: "Binanın önünde komşular"
-map_title: "Bina haritası"
-map_lead: "Burası bizim bina. İsterseniz çevirin, isterseniz sallayın. Bir daire numarası yazın, bina o bloğa dönsün."
-map_open: "Büyük haritayı aç"
 globe_alt: "Kar küresinin içinde binanın küçük bir maketi"
 globe_shake: "Kar küresini salla"
 join_title: "Eksik bir şey mi gördünüz?"
@@ -43,7 +40,6 @@ join_text: "Bu sayfayı burada oturan komşular hazırlıyor. Binadakilerin işi
 join_mail: "E-posta yaz"
 join_coffee: "Bir kahve ısmarla"
 join_phone: "Bu sayfayı telefonunuza ekleyin"
-find_door: "Daire<br>bul"
 wing: "Blok"
 floor: "Kat"
 door: "Daire"
@@ -133,6 +129,7 @@ windows:
   nearby: { title: "Doktorlar ve dükkânlar", line: "Veteriner, fotokopi, geri dönüşüm" }
   manuals: { title: "Kullanma kılavuzları", line: "Buzdolabı, çamaşır makinesi, klima" }
   smart: { title: "Akıllı ev fikirleri", line: "Kameralar ve kapı sensörleri" }
+  missing: { title: "Eksik bir şey mi gördünüz?", line: "E-posta yaz" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["Zemin kat", "1. kat", "2. kat", "3. kat", "4. kat"]

@@ -12,7 +12,7 @@ const AWAKE = 9000; // how long the house stays lively after somebody has moved,
 export function startWindows() {
   const wall = document.querySelector('.front-wall[data-films]');
   if (!wall || !suffix || !('IntersectionObserver' in window)) return;
-  const all = [...wall.querySelectorAll('.window')].map((el) => ({ el, room: el.querySelector('.window-room'), seen: false, held: false, on: false, last: 0, film: null, name: '' }));
+  const all = [...wall.querySelectorAll('.window[data-film]')].map((el) => ({ el, room: el.querySelector('.window-room'), seen: false, held: false, on: false, last: 0, film: null, name: '' }));
   const of = new Map(all.map((w) => [w.el, w]));
   const thrifty = navigator.connection?.saveData;
   let line = [], moved = 0, timer = 0;

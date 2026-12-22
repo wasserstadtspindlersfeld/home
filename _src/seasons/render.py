@@ -46,55 +46,6 @@ def save_rgba(path, rgba, quality=88, alpha_quality=92):
     return im
 
 
-# ---------------------------------------------------------------------------------------- brick
-def brick_wall(rng, bw=96, bh=28, cols=8, rows=16, joint=3.4):
-    """A brick wall as a detail map for hard-light blending: 0.5 leaves the colour underneath as it
-    is, darker darkens, lighter lightens. Returns (rgb, parts) where parts holds what a season needs
-    to lay something on the wall (how far each pixel is inside a brick, the course grid)."""
-    W, H = bw * cols, bh * rows
-    y, x = np.mgrid[0:H, 0:W].astype(float)
-    xs = x + (fbm(H, W, (rows, cols * 2), 2, rng) - 0.5) * 2.6   # edges are never ruler-straight
-    ys = y + (fbm(H, W, (rows * 2, cols), 2, rng) - 0.5) * 2.0
-    row = np.floor(ys / bh).astype(int) % rows
-    xo = (xs + np.where(row % 2 == 1, bw / 2, 0.0)) % W
-    col = np.floor(xo / bw).astype(int) % cols
-    u, v = xo % bw, ys % bh
-    du, dv = np.minimum(u, bw - u) - joint / 2, np.minimum(v, bh - v) - joint / 2
-    r = 2.4
-    d = np.where((du < r) & (dv < r), r - np.hypot(np.maximum(r - du, 0), np.maximum(r - dv, 0)), np.minimum(du, dv))
-    face = smoothstep(-0.7, 0.7, d)                      # 1 on a brick, 0 in a joint
-
-    idx = row * cols + col
-    tone = rng.normal(0, 0.055, rows * cols)
-    burnt = rng.random(rows * cols) < 0.09               # the odd darker, harder-fired brick
-    tone = np.where(burnt, tone - 0.16, tone)
-    pale = rng.random(rows * cols) < 0.07
-    tone = np.where(pale, tone + 0.09, tone)
-    hue = rng.normal(0, 1, rows * cols)
-
-    rough = (fbm(H, W, (rows * 5, cols * 14), 3, rng) - 0.5)
-    fine = ndi.gaussian_filter(rng.normal(0, 1, (H, W)), 0.7, mode='wrap')
-    pits = ndi.gaussian_filter((rng.random((H, W)) < 0.0011).astype(float), 0.9, mode='wrap') * 10
-    height = face * (smoothstep(0, 3.4, d) * 1.15 + rough * 2.1 + fine * 0.34 - pits * 1.2) + (1 - face) * (-1.5 + fine * 0.35)
-    height = ndi.gaussian_filter(height, 0.6, mode='wrap')
-    gy, gx = np.gradient(np.pad(height, 1, mode='wrap'))
-    gy, gx = gy[1:-1, 1:-1], gx[1:-1, 1:-1]
-    L = np.array([-0.5, -0.72, 0.48]); L /= np.linalg.norm(L)
-    nz = 1 / np.sqrt(gx * gx + gy * gy + 1)
-    ndl = (-gx * L[0] - gy * L[1] + L[2]) * nz
-    shade = 1 + 1.0 * (ndl - L[2])
-
-    mottle = 1 + (fbm(H, W, (rows, cols * 2), 4, rng) - 0.5) * 0.24
-    stain = 1 - smoothstep(0.62, 0.9, fbm(H, W, (3, 3), 3, rng)) * 0.12   # a few broad darker patches
-    specks = 1 - (rng.random((H, W)) < 0.006) * 0.22 + (rng.random((H, W)) < 0.004) * 0.16
-    albedo = (1 + tone[idx]) * mottle * stain * specks
-    mortar = 0.6 + fine * 0.035 + (fbm(H, W, (rows * 3, cols * 6), 2, rng) - 0.5) * 0.12
-    F = shade * (face * albedo + (1 - face) * mortar)
-    tint = np.dstack([1 + hue[idx] * 0.02, 1 - hue[idx] * 0.008, 1 - hue[idx] * 0.03])
-    rgb = np.clip(0.5 * F[..., None] * (face[..., None] * tint + (1 - face[..., None])), 0.03, 0.97)
-    return rgb, dict(d=d, v=v, u=u, row=row, face=face, W=W, H=H, bw=bw, bh=bh, joint=joint)
-
-
 # ----------------------------------------------------------------------------------------- snow
 SNOW_RAMP = [  # how lit a spot is (0 underside in shade .. 1 facing the sky and the light) -> colour
     (0.00, (0.58, 0.64, 0.75)),

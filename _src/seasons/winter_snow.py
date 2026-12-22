@@ -38,7 +38,6 @@ top, bot = Y0 - top_h * taper ** 0.55, Y0 + bot_h * taper ** 0.9
 mask = edge_mask(y, top, bot, rag) * (taper > 0.02)
 mask = crumbs(mask, rng, (60, W - 60), bot, 14, size=(1.0, 2.6))
 lumps = fbm(H, MID, (4, 16), 3, rng)[:, (np.arange(W) - CAP) % MID] - 0.5
-save_rgba(OUT + '/snow-ledge.webp', snow(mask, rng, lumps=lumps, radius=27, lump_px=6, shadow=(3, 10, 7.0, 0.30)))
 
 # 2. the bank on the footer wall: repeats sideways, soft mounds above the wall, sagging over it
 W, H, Y0 = 1400, 170, 96

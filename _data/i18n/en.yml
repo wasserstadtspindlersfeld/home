@@ -38,9 +38,6 @@ news_text: Ask our new calculator, with 2025 prices for wings 3 to 5.
 news_go: Find out
 news_close: Close this message
 street_alt: Neighbours in front of the house
-map_title: Map of the building
-map_lead: This is our building. You can turn it and shake it. Type a door number, and it turns to that wing.
-map_open: Open the big map
 globe_alt: A small model of the building in a snow globe
 globe_shake: Shake the snow globe
 join_title: Tell us what is missing
@@ -48,7 +45,6 @@ join_text: This page is made by people who live here. Do you know something that
 join_mail: Write an email
 join_coffee: Say thanks with a coffee
 join_phone: Put this page on your phone
-find_door: Find<br>a door
 wing: Wing
 floor: Floor
 door: Door
@@ -138,6 +134,7 @@ windows:
   nearby: { title: Doctors and shops nearby, line: "Also vets, printing and recycling" }
   manuals: { title: Appliance manuals, line: "Washing machine, fridge, intercom" }
   smart: { title: Smart home ideas, line: "Cameras and door sensors" }
+  missing: { title: "Tell us what is missing", line: "Write an email" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["Ground floor", "1st floor", "2nd floor", "3rd floor", "4th floor"]

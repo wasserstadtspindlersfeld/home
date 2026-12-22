@@ -1,4 +1,4 @@
-# The whole building as a small model, from the site's own floor plan (_src/building-3d/geometry.js), for a snow globe that turns.
+# The whole building as a small model, from the site's own floor plan (_src/building-3d/geometry.js), for the snow globe.
 import sys, os, re; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from toys import *
 src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../building-3d/geometry.js')).read(); K=1/98; CX,CY=313.5,497
 MASS=[(int(a),b,[float(x) for x in c.split(',')],'plaster' in d) for a,b,c,d in re.findall(r"\{ wing: (\d), type: '(\w+)', r: \[([\d., ]+)\]([^}]*)\}",src)]
@@ -45,18 +45,19 @@ def scene(night):
         tree((x,y,.02),rnd.uniform(.32,.55),seed=k,lights=['#ffcf7d','#ff8d6b','#8fb8ff'] if k%3==0 else False); k+=1
     for a,c,hh in((-1.72,'#C8463D','#f6efe2'),(-1.5,'#4F82C0','#E2BE34'),(.4,'#E8892B','#2E9A84'),(2.0,'#8E4FA0','#C8463D'),(3.5,'#2E9A84','#E2BE34')): neighbour((2.0*math.cos(a),2.0*math.sin(a),.03),.27,c,abs(int(a*3))%6,hat=hh,arms=((140,10),(25,20)),rot=a*57.3+90)
     snowman((2.02*math.cos(-1.25),2.02*math.sin(-1.25),.03),.3,-10)
+def sun_way(night): from mathutils import Euler; return Euler((.7,-.5,0) if night else (.78,-.55,0))
 def light(night):
-    if night: world('#2b4279',.62); lamp('SUN',(0,0,9),1.2,'#a9c2ff',.2,rot=(.7,-.5,0))
-    else: world('#e3ecf9',.9); lamp('SUN',(0,0,9),3.0,'#fff0db',.1,rot=(.78,-.55,0))
+    if night: world('#2b4279',.62); lamp('SUN',(0,0,9),1.2,'#a9c2ff',.2,rot=sun_way(night))
+    else: world('#e3ecf9',.9); lamp('SUN',(0,0,9),3.0,'#fff0db',.1,rot=sun_way(night))
 if __name__=='__main__':
     what,night,px,spp,thr=sys.argv[1],sys.argv[2]=='night',int(sys.argv[3]),int(sys.argv[4]),int(sys.argv[5]); m='night' if night else 'day'
     reset(); cam=lambda: camera((0,-13.5,7.4),(0,0,1.3),84)
-    if what=='turn':
-        n,a,b=int(sys.argv[6]),int(sys.argv[7]),int(sys.argv[8]); scene(night); piv=bpy.data.objects.new('p',None); C.scene.collection.objects.link(piv)
+    if what=='house':  # the still picture, for browsers that cannot draw the model of globe_model.py
+        scene(night); piv=bpy.data.objects.new('p',None); C.scene.collection.objects.link(piv)
         for o in list(C.scene.collection.objects):
             if o is not piv and o.parent is None: o.parent=piv
         light(night); cam()
-        for k in range(a,b): piv.rotation_euler=(0,0,2*math.pi*k/n+.62); render(f'out/turn/{m}-{k:02d}.png',px,px,spp,True,exposure=.2 if night else 0,threads=thr)
+        piv.rotation_euler=(0,0,.62); render(f'out/house-{m}.png',px,px,spp,True,exposure=.2 if night else 0,threads=thr)
     else:  # stand and glass on their own
         light(night); cam()
         if what=='stand':

@@ -34,9 +34,6 @@ news_text: "Tính thử là biết, có sẵn giá năm 2025 cho dãy 3 đến d
 news_go: "Tính thử"
 news_close: "Đóng tin này"
 street_alt: "Hàng xóm đứng trước nhà"
-map_title: "Sơ đồ tòa nhà"
-map_lead: "Đây là tòa nhà mình. Xoay được, lắc cũng được. Nhập số căn hộ vào là quả cầu tự quay tới dãy đó."
-map_open: "Mở sơ đồ lớn"
 globe_alt: "Mô hình nhỏ của tòa nhà trong quả cầu tuyết"
 globe_shake: "Lắc quả cầu tuyết"
 join_title: "Còn thiếu gì thì nhắn nhé"
@@ -44,7 +41,6 @@ join_text: "Trang này do chính người sống ở đây làm. Biết chuyện
 join_mail: "Viết email"
 join_coffee: "Mời cà phê thay lời cảm ơn"
 join_phone: "Đưa trang này ra màn hình điện thoại"
-find_door: "Tìm<br>căn hộ"
 wing: "Dãy"
 floor: "Lầu"
 door: "Căn"
@@ -134,6 +130,7 @@ windows:
   nearby: { title: "Bác sĩ, cửa hàng gần nhà", line: "Có cả thú y, chỗ in, chỗ bỏ đồ cũ" }
   manuals: { title: "Hướng dẫn dùng đồ điện", line: "Máy giặt, tủ lạnh, chuông cửa" }
   smart: { title: "Ý tưởng nhà thông minh", line: "Camera và cảm biến cửa" }
+  missing: { title: "Còn thiếu gì thì nhắn nhé", line: "Viết email" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["tầng trệt", "lầu 1", "lầu 2", "lầu 3", "lầu 4"]

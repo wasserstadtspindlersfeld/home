@@ -13,11 +13,11 @@ def mortar(m):  # the wall behind the bricks, with the opening left out
 def wall():
     rnd = random.Random(4); rows = round(TH/BH); cols = round(TW/BW); reds = ['#a5472f','#b4523a','#984028','#bd6044','#8d3b27','#ad4d35']
     B = [mat(c, .82, bump=.5, bscale=30) for c in reds]; mortar(mat('#b9a998', .95, bump=.6, bscale=50))
-    tone = {(r, c): (rnd.randrange(6), rnd.uniform(-.006, .006)) for r in range(rows) for c in range(cols)}
+    tone = {(r, c): (rnd.randrange(6), rnd.uniform(-.006, .006)) for r in range(30) for c in range(8)}  # the same pattern in every tile, also in the large one of niche.py
     parts = {i: bmesh.new() for i in range(6)}
     for r in range(-2, rows+2):
         for c in range(-2, cols+3):
-            x = -TW/2+(c+(.5 if r%2 else 0))*BW; z = (r+.5)*BH; i, dy = tone[(r%rows, c%cols)]; lo, hi = x-BW/2+.008, x+BW/2-.008
+            x = -TW/2+(c+(.5 if r%2 else 0))*BW; z = (r+.5)*BH; i, dy = tone[(r%30, c%8)]; lo, hi = x-BW/2+.008, x+BW/2-.008
             if any(inside(px, z, .13) for px in (lo, hi, x)):  # cut the brick at the arch
                 if all(inside(px, z, .13) for px in (lo, hi)): continue
                 n = 24; ok = [lo+(hi-lo)*k/n for k in range(n+1) if not inside(lo+(hi-lo)*k/n, z, .13)]
@@ -27,12 +27,13 @@ def wall():
             bm = parts[i]; g = bmesh.ops.create_cube(bm, size=1)['verts']; bmesh.ops.scale(bm, vec=(hi-lo, .1, BH-.016), verts=g); bmesh.ops.translate(bm, vec=((lo+hi)/2, dy, z), verts=g)
             bmesh.ops.bevel(bm, geom=list({e for v in g for e in v.link_edges}), offset=.008, segments=2, affect='EDGES')
     for i, bm in parts.items(): obj(bm, B[i], (0,0,0))
-    n = 17
+    n = round(17*(R+.1)/.86)|1
     for k in range(n):  # the arch: standing bricks
         a = math.pi*(k+.5)/n; o = box((.205, .13, math.pi*(R+.1)/n-.014), (0,0,0), B[(k*5)%6], .01); o.location = ((R+.105)*math.cos(a), -.02, SILL+H0+(R+.105)*math.sin(a)); o.rotation_euler = (0, -a, 0)
     for s in (-1, 1):
-        for k in range(10): box((.12+.09*(k%2), .13, BH-.012), (s*(R+.06+.045*(k%2)), -.015, SILL+(k+.55)*H0/10.2), B[(k*3+s)%6], .01)
-def arch_ring(r0, r1, y0, y1, m, h0=H0, sill=SILL):  # window frame
+        for k in range(round(H0/BH)): box((.12+.09*(k%2), .13, BH-.012), (s*(R+.06+.045*(k%2)), -.015, SILL+(k+.55)*H0/(round(H0/BH)+.2)), B[(k*3+s)%6], .01)
+def arch_ring(r0, r1, y0, y1, m, h0=None, sill=None):  # window frame
+    h0 = H0 if h0 is None else h0; sill = SILL if sill is None else sill
     pts = lambda r: [(-r, sill)]+[(r*-math.cos(math.pi*k/40), sill+h0+r*math.sin(math.pi*k/40)) for k in range(41)]+[(r, sill)]
     a, b = pts(r0), pts(r1); bm = bmesh.new(); V = [[bm.verts.new((x, y, z)) for x, z in p] for p, y in ((a, y0), (b, y0), (b, y1), (a, y1))]
     for q in range(4):

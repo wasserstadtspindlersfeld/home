@@ -101,12 +101,12 @@ export function startSeasons() {
   const photo = document.querySelector('.hero-photo');
   if (season === 'spring') glass();
   if (season === 'summer') {
-    document.querySelectorAll('.door-finder, .site-footer').forEach((host) => watch.observe(shade(host, 'water')));
+    document.querySelectorAll('.site-footer').forEach((host) => watch.observe(shade(host, 'water')));
     document.querySelectorAll('.front-wall').forEach((host) => watch.observe(shade(host, 'leaves')));
   }
   if (season === 'autumn') {
     if (photo) watch.observe(shade(photo, 'mist', (el) => photo.querySelector('img').after(el)));
-    document.querySelectorAll('.door-finder, .front-wall, .site-footer').forEach((wall) => watch.observe(bough(wall)));
+    document.querySelectorAll('.front-wall, .site-footer').forEach((wall) => watch.observe(bough(wall)));
   }
   const air = AIR[season];
   if (!air || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -125,7 +125,6 @@ export function startSeasons() {
   // [the scene, where its air goes, how full it is compared with the photo, the most pieces]
   [
     ['.hero-photo', (host, el) => host.querySelector('img').after(el), 1, 60],
-    ['.door-finder', (host, el) => host.prepend(el), 0.9, 26],
     ['.site-footer', (host, el) => host.prepend(el), 0.5, 34],
     ['.b3d-stage', (host, el) => host.querySelector('canvas').after(el), 0.5, 40],
   ].forEach(([selector, place, share, most]) => {

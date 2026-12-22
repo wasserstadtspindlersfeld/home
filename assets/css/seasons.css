@@ -39,9 +39,7 @@ html:not(.js) #hero-img { display: none; } /* without JavaScript the photo is th
 /* Ledges: the header bar, the street sign, the door finder. Only snow settles on them.
    What rests on one is a picture in three parts, two ends and a middle that repeats, laid out as a
    border image. --ledge is how tall it is shown; the ledge itself runs through the picture at
-   --ledge-line of its height, so the rest stands above the edge. --ledge-pic names the picture,
-   and --ledge-pic-deep the one for the wide wall of the door finder. */
-:root[data-season="winter"] .door-finder { overflow: visible; }
+   --ledge-line of its height, so the rest stands above the edge. --ledge-pic names the picture. */
 :root[data-season] .tag { position: relative; }
 :root[data-season="winter"] :is(.tag, .door-finder)::before,
 :root[data-season="winter"] .masthead-bar::after { /* the bar's ::before is its glass; only snow settles on it */
@@ -60,7 +58,7 @@ html:not(.js) #hero-img { display: none; } /* without JavaScript the photo is th
 }
 :root[data-season="winter"] .masthead-bar::after { --ledge: 30px; --ledge-in: 12px; } /* only on the flat of the bar, not its round ends */
 :root[data-season="winter"] .tag::before { --ledge: 34px; --ledge-in: -4px; }
-:root[data-season="winter"] .door-finder::before { --ledge: 58px; --ledge-in: -8px; --ledge-line: var(--ledge-line-deep, 0.59); border-image-source: var(--ledge-pic-deep, var(--ledge-pic)); }
+:root[data-season="winter"] .door-finder::before { --ledge: max(22px, calc(var(--brick) * 0.8)); --ledge-in: calc(var(--brick) * -0.08); }
 
 /* Arches: the snow on the crown of the photo's arch (one picture for its shape on phones, one
    from 720px), and on the small arched windows: the icons and door-number plates. Each picture
@@ -76,8 +74,8 @@ html:not(.js) #hero-img { display: none; } /* without JavaScript the photo is th
   filter: var(--season-night, none);
   pointer-events: none;
 }
-:root:is([data-season="winter"], [data-season="spring"]) :is(.kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon) { position: relative; }
-:root[data-season="winter"] :is(.kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon)::after {
+:root:is([data-season="winter"], [data-season="spring"]) :is(.kicker-arch, .symbol, .b3d-place-icon) { position: relative; }
+:root[data-season="winter"] :is(.kicker-arch, .symbol, .b3d-place-icon)::after {
   content: "";
   position: absolute;
   inset: 0 -5% auto;
@@ -95,44 +93,13 @@ html:not(.js) #hero-img { display: none; } /* without JavaScript the photo is th
 :root[data-season] .season-ground { filter: var(--season-night, none); }
 @media (min-width: 720px) {
   :root[data-season="winter"] .hero-photo::after { aspect-ratio: var(--arch-ratio-wide); translate: 0 calc(-1 * var(--arch-lift-wide)); background-image: var(--arch-pic-wide); }
-  :root[data-season="winter"] .door-finder::before { --ledge: 66px; }
 }
 
-/* Brick: what the brick walls wear (the door finder, the footer) goes on their ::after, behind the
-   words. */
-:root[data-season] .door-finder::after { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
-
-/* the photo is a window: what is on its glass goes on its ::before, over the photo, in its shape */
-:root[data-season] .hero-photo::before { border-radius: 50% 50% var(--r-l) var(--r-l) / 30% 30% var(--r-l) var(--r-l); }
-@media (min-width: 720px) { :root[data-season] .hero-photo::before { border-radius: 50% 50% var(--r-xl) var(--r-xl) / 26% 26% var(--r-xl) var(--r-xl); } }
-/* it forms on the glass once its picture has arrived (the home page marks that), even if the photo
-   is already in, rather than appearing in one go */
-:root[data-season] .hero-photo::before { transition: opacity 1.2s ease; }
-html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
-
-/* the air: one layer per scene (the photo, the door finder, the footer, the 3D map) and, for snow
-   and fluff, one behind the whole page. Every <i> is a flake, a streak of rain or a seed: it falls
-   the height of its scene (--fall), drifts sideways (--dx) and sways (--sw) as it goes. Like
-   everything that moves here, it rests while it is off the screen (.is-off). */
-.season-air { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; contain: strict; }
-.season-air.is-sky { position: fixed; z-index: -1; --fall: calc(100vh + 80px); }
-.season-air i {
-  position: absolute;
-  left: var(--x);
-  top: -40px;
-  width: var(--s);
-  height: var(--s);
-  opacity: var(--o);
-  will-change: transform;
-  animation: season-fall var(--t) linear var(--d) infinite, season-sway var(--tw) ease-in-out var(--d) infinite alternate;
-}
-.season-air.is-off i, .season-shade.is-off i, .season-run.is-off i::before, .season-run.is-off i::after { animation-play-state: paused; }
 @keyframes season-fall { to { translate: var(--dx) var(--fall); } }
 @keyframes season-sway { from { transform: translateX(calc(var(--sw) * -1)); } to { transform: translateX(var(--sw)) rotate(var(--rot)); } }
 @media (prefers-reduced-motion: reduce) { .season-air { display: none; } }
 
 /* scenes keep their own things above the air */
-:root[data-season] .door-finder > :not(.season-air, .season-shade),
 :root[data-season] .site-footer > :not(.season-air, .season-shade) { position: relative; z-index: 1; }
 .hero-photo :is(.season-air, .season-shade, .season-run) { border-radius: 50% 50% var(--r-l) var(--r-l) / 30% 30% var(--r-l) var(--r-l); }
 @media (min-width: 720px) { .hero-photo :is(.season-air, .season-shade, .season-run) { border-radius: 50% 50% var(--r-xl) var(--r-xl) / 26% 26% var(--r-xl) var(--r-xl); } }
@@ -141,8 +108,8 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 /* Its pictures: with snow in winter, otherwise with what grows on the window sills; by day in the light
    appearance, at night in the dark one. */
 :root {
-  --front-brick: #8d3b27;
-  --front-roof: url("../img/front/roof-day.webp"); --front-sill: url("../img/front/sill-summer-day.webp");
+  --front-brick: #8d3b27; --front-gap: #2a120d; --enamel: #fffaf0;
+  --front-roof: url("../img/front/roof-day.webp"); --front-bare: url("../img/front/wall-day.webp"); --front-sill: url("../img/front/sill-summer-day.webp");
   --front-street-s: url("../img/front/street-summer-day-s.webp"); --front-street-m: url("../img/front/street-summer-day-m.webp"); --front-street-l: url("../img/front/street-summer-day-l.webp");
   --globe-stand: url("../img/globe/stand-day.webp"); --globe-glass: url("../img/globe/glass-day.webp"); --globe-house: url("../img/globe/house-day.webp");
 }
@@ -151,21 +118,19 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 :root[data-season="winter"] { --front-roof: url("../img/front/roof-winter-day.webp"); --front-sill: none; --front-street-s: url("../img/front/street-winter-day-s.webp"); --front-street-m: url("../img/front/street-winter-day-m.webp"); --front-street-l: url("../img/front/street-winter-day-l.webp"); }
 :root[data-season="winter"] .window-room { background-image: var(--winter-day); }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --front-brick: #1f0f12; --front-roof: url("../img/front/roof-night.webp"); --front-sill: url("../img/front/sill-summer-night.webp"); --front-street-s: url("../img/front/street-summer-night-s.webp"); --front-street-m: url("../img/front/street-summer-night-m.webp"); --front-street-l: url("../img/front/street-summer-night-l.webp"); --globe-stand: url("../img/globe/stand-night.webp"); --globe-glass: url("../img/globe/glass-night.webp"); --globe-house: url("../img/globe/house-night.webp"); --globe-sky: linear-gradient(#141f3d, #2b3a63 50%, #4a4f73 64%); }
+  :root:not([data-theme="light"]) { --front-brick: #1f0f12; --front-gap: #0b0507; --front-roof: url("../img/front/roof-night.webp"); --front-bare: url("../img/front/wall-night.webp"); --enamel: #ffe9c6; --enamel-glow: 0 0 26px rgba(255, 196, 110, 0.42); --front-sill: url("../img/front/sill-summer-night.webp"); --front-street-s: url("../img/front/street-summer-night-s.webp"); --front-street-m: url("../img/front/street-summer-night-m.webp"); --front-street-l: url("../img/front/street-summer-night-l.webp"); --globe-stand: url("../img/globe/stand-night.webp"); --globe-glass: url("../img/globe/glass-night.webp"); --globe-house: url("../img/globe/house-night.webp"); --globe-sky: linear-gradient(#141f3d, #2b3a63 50%, #4a4f73 64%); }
   :root:not([data-theme="light"])[data-season="spring"] { --front-sill: url("../img/front/sill-spring-night.webp"); --front-street-s: url("../img/front/street-spring-night-s.webp"); --front-street-m: url("../img/front/street-spring-night-m.webp"); --front-street-l: url("../img/front/street-spring-night-l.webp"); }
   :root:not([data-theme="light"])[data-season="autumn"] { --front-sill: url("../img/front/sill-autumn-night.webp"); --front-street-s: url("../img/front/street-autumn-night-s.webp"); --front-street-m: url("../img/front/street-autumn-night-m.webp"); --front-street-l: url("../img/front/street-autumn-night-l.webp"); }
   :root:not([data-theme="light"])[data-season="winter"] { --front-roof: url("../img/front/roof-winter-night.webp"); --front-sill: none; --front-street-s: url("../img/front/street-winter-night-s.webp"); --front-street-m: url("../img/front/street-winter-night-m.webp"); --front-street-l: url("../img/front/street-winter-night-l.webp"); }
   :root:not([data-theme="light"]) .window-room { background-image: var(--night); }
   :root:not([data-theme="light"])[data-season="winter"] .window-room { background-image: var(--winter-night); }
-  :root:not([data-theme="light"]) .window-sign { background: #ffe9c6; box-shadow: inset 0 0 0 1.5cqw #ffe9c6, inset 0 0 0 2.3cqw #2d5a4a, 0 0 26px rgba(255, 196, 110, 0.42); }
 }
-:root[data-theme="dark"] { --front-brick: #1f0f12; --front-roof: url("../img/front/roof-night.webp"); --front-sill: url("../img/front/sill-summer-night.webp"); --front-street-s: url("../img/front/street-summer-night-s.webp"); --front-street-m: url("../img/front/street-summer-night-m.webp"); --front-street-l: url("../img/front/street-summer-night-l.webp"); --globe-stand: url("../img/globe/stand-night.webp"); --globe-glass: url("../img/globe/glass-night.webp"); --globe-house: url("../img/globe/house-night.webp"); --globe-sky: linear-gradient(#141f3d, #2b3a63 50%, #4a4f73 64%); }
+:root[data-theme="dark"] { --front-brick: #1f0f12; --front-gap: #0b0507; --front-roof: url("../img/front/roof-night.webp"); --front-bare: url("../img/front/wall-night.webp"); --enamel: #ffe9c6; --enamel-glow: 0 0 26px rgba(255, 196, 110, 0.42); --front-sill: url("../img/front/sill-summer-night.webp"); --front-street-s: url("../img/front/street-summer-night-s.webp"); --front-street-m: url("../img/front/street-summer-night-m.webp"); --front-street-l: url("../img/front/street-summer-night-l.webp"); --globe-stand: url("../img/globe/stand-night.webp"); --globe-glass: url("../img/globe/glass-night.webp"); --globe-house: url("../img/globe/house-night.webp"); --globe-sky: linear-gradient(#141f3d, #2b3a63 50%, #4a4f73 64%); }
 :root[data-theme="dark"][data-season="spring"] { --front-sill: url("../img/front/sill-spring-night.webp"); --front-street-s: url("../img/front/street-spring-night-s.webp"); --front-street-m: url("../img/front/street-spring-night-m.webp"); --front-street-l: url("../img/front/street-spring-night-l.webp"); }
 :root[data-theme="dark"][data-season="autumn"] { --front-sill: url("../img/front/sill-autumn-night.webp"); --front-street-s: url("../img/front/street-autumn-night-s.webp"); --front-street-m: url("../img/front/street-autumn-night-m.webp"); --front-street-l: url("../img/front/street-autumn-night-l.webp"); }
 :root[data-theme="dark"][data-season="winter"] { --front-roof: url("../img/front/roof-winter-night.webp"); --front-sill: none; --front-street-s: url("../img/front/street-winter-night-s.webp"); --front-street-m: url("../img/front/street-winter-night-m.webp"); --front-street-l: url("../img/front/street-winter-night-l.webp"); }
 :root[data-theme="dark"] .window-room { background-image: var(--night); }
 :root[data-theme="dark"][data-season="winter"] .window-room { background-image: var(--winter-night); }
-:root[data-theme="dark"] .window-sign { background: #ffe9c6; box-shadow: inset 0 0 0 1.5cqw #ffe9c6, inset 0 0 0 2.3cqw #2d5a4a, 0 0 26px rgba(255, 196, 110, 0.42); }
 
 /* Winter ======================================================================================
    December to February. Snow lies on every ledge and arch and on the letters of the headlines,
@@ -195,8 +160,6 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 }
 :root[data-season="winter"] {
   --ledge-pic: url("../img/seasons/winter/snow-rail.webp");         /* narrow ledges: one smooth low mound */
-  --ledge-pic-deep: url("../img/seasons/winter/snow-ledge.webp");   /* the door finder's wall: deep and sagging */
-  --ledge-line-deep: 0.48;
   --arch-pic-tall: url("../img/seasons/winter/snow-arch-tall.webp"); --arch-ratio-tall: 1200 / 257; --arch-lift-tall: 29.57%;
   --arch-pic-wide: url("../img/seasons/winter/snow-arch-wide.webp"); --arch-ratio-wide: 1800 / 322; --arch-lift-wide: 30.75%;
   --cap-pic-1: url("../img/seasons/winter/snow-cap-1.webp"); --cap-ratio-1: 220 / 136; --cap-lift-1: 38.97%;
@@ -208,14 +171,6 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 /* at night nothing is floodlit: what the season lays on the page dims a little in the dark */
 @media (prefers-color-scheme: dark) { :root[data-season]:not([data-theme="light"]) { --season-night: brightness(0.82) saturate(1.1); } }
 :root[data-season][data-theme="dark"] { --season-night: brightness(0.82) saturate(1.1); }
-
-/* brick: the brickwork itself stays as it is; snow settles in its bed joints, with a dusting on
-   the faces, thinning out over the small print (the picture follows the brick pattern's grid) */
-:root[data-season="winter"] .door-finder::after {
-  background: url("../img/seasons/winter/brick-snow.webp") 0 0 / 384px 224px;
-  -webkit-mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 104px));
-  mask-image: linear-gradient(#000 calc(100% - 170px), transparent calc(100% - 104px));
-}
 
 /* icicles hang from the street sign */
 :root[data-season="winter"] .tag::after {
@@ -384,7 +339,6 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 
 /* wet brick: the top of each wall darkens in streaks where the water runs down, the joints most
    (the picture follows the brick pattern's grid) */
-:root[data-season="spring"] .door-finder::after { background: url("../img/seasons/spring/wet.webp") 0 0 / 384px 120px repeat-x; }
 :root[data-season="spring"] .site-footer::after { content: ""; position: absolute; inset: 0 0 auto; height: 128px; background: url("../img/seasons/spring/wet.webp") 0 0 / 384px 120px repeat-x; pointer-events: none; }
 
 /* drops gather under the street sign and the footer's dye strip, swell and let go */
@@ -416,7 +370,7 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 }
 
 /* beads of rain on the painted arches: the icons, the door-number plates, the logo */
-:root[data-season="spring"] :is(.kicker-arch, .symbol, .door-finder .arch, .b3d-place-icon)::after {
+:root[data-season="spring"] :is(.kicker-arch, .symbol, .b3d-place-icon)::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -485,7 +439,6 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
 .season-shade.is-water i { --w: 720px; background: url("../img/seasons/summer/water.webp") 0 0 / var(--w) calc(var(--w) / 3.2); animation: season-water 30s linear infinite; }
 .season-shade.is-water i + i { --w: 900px; opacity: 0.6; animation-duration: 37s; animation-direction: reverse; }
 @keyframes season-water { to { transform: translate3d(calc(var(--w) * -1), 0, 0); } }
-.door-finder > .season-shade.is-water { -webkit-mask-image: linear-gradient(transparent 80px, #000 160px, #000 calc(100% - 200px), transparent calc(100% - 126px)); mask-image: linear-gradient(transparent 80px, #000 160px, #000 calc(100% - 200px), transparent calc(100% - 126px)); }
 .site-footer > .season-shade.is-water { -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 80%); mask-image: linear-gradient(to top, #000 30%, transparent 80%); }
 /* the shade of leaves on the house front: it falls over everything on it, as a shadow does */
 .season-shade.is-leaves { z-index: 3; mix-blend-mode: multiply; opacity: 0.1; }
@@ -610,7 +563,7 @@ html.js .hero-photo:not(.glass-ready)::before { opacity: 0; }
   :root[data-season] .page-title { animation: var(--arrive) var(--arrive-t) var(--arrive-ease) 0.08s both; }
   :root[data-season] .hero-photo { animation-name: var(--arrive-photo); animation-duration: var(--arrive-photo-t); animation-timing-function: ease-out; }
   @supports (animation-timeline: view()) {
-    :root[data-season] :is(.reveal, .qa, .place, .facts, .docs, .door-finder) { animation-name: var(--reveal); }
+    :root[data-season] :is(.reveal, .qa, .place, .facts, .docs) { animation-name: var(--reveal); }
   }
 
   /* winter: once a thing has landed, the snow settles on it, a little after */

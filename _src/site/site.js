@@ -6,6 +6,7 @@ import { startSanta } from './santa.js';
 import { say } from './words.js';
 import { startLanguages, arrive } from './voyage.js';
 import { startWindows } from './windows.js';
+import { startFinder } from './finder.js';
 
 document.documentElement.classList.add('js');
 
@@ -272,9 +273,10 @@ if (toc) {
   }
 }
 
-// "Find a door" on the home page sends you to the 3D map
+// "Find a door" on the home page sends you to the 3D map. The sign it opens from is in the brickwork (finder.js).
 const finder = document.querySelector('.door-finder');
 if (finder) {
+  startFinder(finder);
   const input = finder.querySelector('input');
   const help = finder.querySelector('.finder-help');
   const original = help.innerHTML;
@@ -302,7 +304,7 @@ if (globe && 'IntersectionObserver' in window) {
   new IntersectionObserver((entries, watch) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     watch.disconnect();
-    import(globe.dataset.globe).then(({ startGlobe }) => startGlobe(globe, finder?.querySelector('input'))).catch(() => {}); // the still picture stays
+    import(globe.dataset.globe).then(({ startGlobe }) => startGlobe(globe, globe.parentNode.nextElementSibling, finder?.querySelector('input'))).catch(() => {}); // the still picture stays
   }, { rootMargin: '500px' }).observe(globe);
 }
 

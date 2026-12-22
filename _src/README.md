@@ -12,9 +12,10 @@ npm run build
 - `building-3d/textures.js`: the facades, roofs and ground map, drawn in code
 - `building-3d/main.js`: the 3D view, the "Find a door" box and the wing buttons
 - `building-3d/door.js`: reads door numbers like `1.2.3` (wing.floor.door)
-- `site/site.js`: the menu button, tables and the "Find a door" box on the home page
+- `site/site.js`: the menu button, tables and where the door search of the home page leads
 - `site/seasons.js`: what moves in each season (snow, rain and fluff in the air, drops on the photo's glass, light and shade that drift)
-- `site/globe.js`: the snow globe on the home page, that turns and can be shaken; built into `assets/js/globe.js`, which is fetched when somebody comes near it
+- `site/finder.js`: the "Find a door" sign in the brickwork of the home page, and the bricks that make room for it
+- `site/globe.js`: the snow globe on the home page, that turns and can be shaken (`site/globe-model.js` draws the building in it); built into `assets/js/globe.js`, which is fetched when somebody comes near it
 - `site/windows.js`: plays the films behind the windows of the house front; `site/film.js` picks the right file and shows films with a see-through background
 - `site/voyage.js`: the change from one language to another (see "The languages")
 - `site/words.js`: hands the words of the page's language to the scripts
@@ -76,11 +77,11 @@ The pictures a season uses are in `assets/img/seasons/<season>/`. They are rende
 
 ```bash
 pip install numpy scipy pillow
-for s in winter_snow winter_wall winter_glass winter_lights spring_rain summer_light autumn_light; do python3 _src/seasons/$s.py assets/img/seasons; done
+for s in winter_snow winter_glass winter_lights spring_rain summer_light autumn_light; do python3 _src/seasons/$s.py assets/img/seasons; done
 ```
 
-- `seasons/render.py`: noise that repeats seamlessly, the grid of the brick pattern, and snow shaded as a lit surface
-- `seasons/winter_snow.py`, `winter_wall.py`, `winter_glass.py`, `winter_lights.py`: the snow on ledges and arches, the snow in the joints of the brick wall, the frost and icicles, the fairy lights
+- `seasons/render.py`: noise that repeats seamlessly, and snow shaded as a lit surface
+- `seasons/winter_snow.py`, `winter_glass.py`, `winter_lights.py`: the snow on ledges and arches, the frost and icicles, the fairy lights
 - `seasons/spring_rain.py`: the rain on the photo's glass (a picture of how far each drop bends the view, used by a filter in `_includes/season-defs.html`, and the light on the drops), a drop running down, a drop hanging from an edge, beads on the painted arches, and the wet tops of the brick walls
 - `seasons/summer_light.py`: light thrown off the river onto the brick (worked out by following rays of sun through a rippled surface) and the shade of leaves, whose flecks of sun are small pictures of the sun's disc
 - `seasons/autumn_light.py`: the long shadow of a tree's branches in a low sun, and mist over the river
@@ -101,7 +102,15 @@ window into view, while the mouse, a finger or the keyboard is on it, and now an
 in `front/windows.py`, with `t` in seconds from 0 to 4; at 0 and at 4 everything has to be in its first place. To try a
 change quickly, small and rough: `python films.py doctor 288 6 2 10 0 240` renders every tenth picture.
 
-The building in the snow globe has the shape of the 3D map (`building-3d/geometry.js`), seen from 36 sides.
+The large window with the snow globe opens the map. "Find a door" hangs as a small sign under the roof; when it is tapped,
+the bricks around it move aside and it grows into the search (`site/finder.js`). Typing a door number there turns the
+building in the globe until that wing is in front. The wall only fits together if everything is a whole number of bricks:
+8 bricks across and 30 courses down for one window (0.30 x 0.11 each), an even number of courses for anything in between.
+
+The building in the snow globe has the shape of the 3D map (`building-3d/geometry.js`). It is a real 3D model that the
+browser draws anew for every picture on the screen, so it turns smoothly (`site/globe-model.js`, WebGL 2, without a library).
+The light from the sky, the lamps and the windows is worked out ahead of time by `front/globe_model.py` and stored with the
+model in `assets/img/globe/*.bin`; only the sun and its shadows are drawn live. Browsers that cannot do this show a picture.
 
 All pictures are modelled and rendered by the scripts in `front/`, with Blender's Python module. They only need
 running again to change a picture (`front/render.sh` says how, and renders all of them):
@@ -109,7 +118,9 @@ running again to change a picture (`front/render.sh` says how, and renders all o
 - `front/toys.py`: materials, trees, snow and the wooden neighbours
 - `front/windows.py`: the eight windows and what goes on behind them
 - `front/street.py`: the street, the roof and the flower boxes, for every season
-- `front/globe.py`: the building from all sides, the glass and the foot of the snow globe
+- `front/niche.py`: the large window that the snow globe stands in, and a piece of bare wall
+- `front/globe.py`: the building, the glass and the foot of the snow globe
+- `front/globe_model.py`: the building as a 3D model with its light, for the browser
 - `front/films.py`: the films behind the windows, by day and by night
 - `front/landmarks.py`: the landmarks of the languages
 - `front/pictures.py`: turns the renders into the files in `assets/img/front/` and `assets/img/globe/`

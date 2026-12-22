@@ -38,9 +38,6 @@ news_text: Frag unseren neuen Rechner, mit Preisen von 2025 (Flügel 3 bis 5).
 news_go: Jetzt ausrechnen
 news_close: Hinweis schließen
 street_alt: Leute aus der Nachbarschaft vor dem Haus
-map_title: Lageplan
-map_lead: Das ist unser Haus. Du kannst es drehen und schütteln. Gib eine Türnummer ein, dann dreht es sich zu diesem Flügel.
-map_open: Großen Lageplan öffnen
 globe_alt: Ein kleines Modell des Hauses in einer Schneekugel
 globe_shake: Schneekugel schütteln
 join_title: Sag uns, was fehlt
@@ -48,7 +45,6 @@ join_text: Diese Seite machen Leute, die hier wohnen. Weißt du etwas, das auch 
 join_mail: E-Mail schreiben
 join_coffee: Mit einem Kaffee danke sagen
 join_phone: Diese Seite aufs Handy legen
-find_door: Tür<br>finden
 wing: Flügel
 floor: Etage
 door: Tür
@@ -138,6 +134,7 @@ windows:
   nearby: { title: Ärzte und Läden, line: "In der Nähe, auch Tierärzte" }
   manuals: { title: Anleitungen für Geräte, line: "Waschmaschine, Kühlschrank, Klima" }
   smart: { title: Ideen fürs Smart Home, line: "Kameras und Türsensoren" }
+  missing: { title: "Sag uns, was fehlt", line: "E-Mail schreiben" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["Erdgeschoss", "1. Obergeschoss", "2. Obergeschoss", "3. Obergeschoss", "4. Obergeschoss"]

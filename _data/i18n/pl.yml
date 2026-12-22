@@ -33,9 +33,6 @@ news_text: "Policzy to nasz nowy kalkulator. Są w nim ceny z 2025 roku dla skrz
 news_go: "Sprawdź"
 news_close: "Zamknij wiadomość"
 street_alt: "Sąsiedzi przed domem"
-map_title: "Plan budynku"
-map_lead: "To nasz budynek. Możesz go obracać i nim potrząsać. Wpisz numer mieszkania, a obróci się do ciebie właściwym skrzydłem."
-map_open: "Otwórz duży plan"
 globe_alt: "Mały model budynku w szklanej kuli ze śniegiem"
 globe_shake: "Potrząśnij kulą"
 join_title: "Czegoś tu brakuje? Daj znać!"
@@ -43,7 +40,6 @@ join_text: "Tę stronę robią ludzie, którzy tu mieszkają. Wiesz coś, co prz
 join_mail: "Napisz maila"
 join_coffee: "Podziękuj kawą"
 join_phone: "Dodaj tę stronę do ekranu telefonu"
-find_door: "Znajdź<br>drzwi"
 wing: "Skrzydło"
 floor: "Piętro"
 door: "Drzwi"
@@ -133,6 +129,7 @@ windows:
   nearby: { title: "Lekarze i sklepy w okolicy", line: "Weterynarz, ksero i recykling" }
   manuals: { title: "Instrukcje obsługi", line: "Pralka, lodówka, wideodomofon" }
   smart: { title: "Pomysły na smart home", line: "Kamery i czujniki na drzwi" }
+  missing: { title: "Czegoś tu brakuje? Daj znać!", line: "Napisz maila" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["Parter", "1. piętro", "2. piętro", "3. piętro", "4. piętro"]

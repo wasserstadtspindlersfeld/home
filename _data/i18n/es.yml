@@ -33,9 +33,6 @@ news_text: "Pregúntale a nuestra nueva calculadora. Ya tiene los precios de 202
 news_go: "Averígualo"
 news_close: "Cerrar este aviso"
 street_alt: "Gente del vecindario delante del edificio"
-map_title: "Mapa del edificio"
-map_lead: "Este es nuestro edificio. Puedes girarlo y agitarlo. Escribe un número de puerta y el edificio girará hasta esa ala."
-map_open: "Abrir el mapa grande"
 globe_alt: "Una maqueta del edificio dentro de una bola de nieve"
 globe_shake: "Agitar la bola de nieve"
 join_title: "¿Falta algo? Cuéntanos"
@@ -43,7 +40,6 @@ join_text: "Esta página la hacemos quienes vivimos aquí. ¿Sabes algo que le p
 join_mail: "Escribir un correo"
 join_coffee: "Dar las gracias con un café"
 join_phone: "Pon esta página en tu teléfono"
-find_door: "Buscar<br>una puerta"
 wing: "Ala"
 floor: "Piso"
 door: "Puerta"
@@ -133,6 +129,7 @@ windows:
   nearby: { title: "Médicos y tiendas cerca", line: "También veterinarios y reciclaje" }
   manuals: { title: "Manuales de los aparatos", line: "Lavadora, nevera, videoportero" }
   smart: { title: "Casa inteligente: ideas", line: "Cámaras y sensores de puerta" }
+  missing: { title: "¿Falta algo? Cuéntanos", line: "Escribir un correo" }
 
 # The building: floors from the ground up, the dye and the place of wings 1 to 9, other places
 floors: ["planta baja (piso 0)", "piso 1", "piso 2", "piso 3", "piso 4"]

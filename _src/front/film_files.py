@@ -16,7 +16,7 @@ def film(path, frames, w, h, crf, crf9):
     for f in frames: p.stdin.write(f)
     p.stdin.close(); assert p.wait() == 0; print(path, *(f'{os.path.getsize(path+e)//1024} KB' for e in ('.mp4', '.webm')), flush=True)
 def windows(src, out, assets):
-    PAGES = {'contacts': 'broken', 'garbage': 'bins', 'heating': 'money', 'questions': 'ask', 'map': 'door', 'nearby': 'doctor', 'manuals': 'works', 'smart': 'smart'}; X, Y, W, H = 124, 108, 328, 440; missing = []
+    PAGES = {'contacts': 'broken', 'garbage': 'bins', 'heating': 'money', 'questions': 'ask', 'missing': 'door', 'nearby': 'doctor', 'manuals': 'works', 'smart': 'smart'}; X, Y, W, H = 124, 108, 328, 440; missing = []
     for page, scene in PAGES.items():
         for light in ('day', 'night'):
             d = f'{src}/{scene}-{light}'; parts = {int(f[:3]): f for f in os.listdir(d) if f[:3].isdigit()} if os.path.isdir(d) else {}
